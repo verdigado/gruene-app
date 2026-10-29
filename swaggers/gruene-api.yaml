@@ -6238,6 +6238,9 @@ components:
       properties:
         rank:
           type: number
+        userId:
+          type: string
+          nullable: true
         userName:
           type: string
         divisionName:
@@ -6250,6 +6253,7 @@ components:
           type: number
       required:
         - rank
+        - userId
         - userName
         - divisionName
         - currentActivityCount
@@ -7658,6 +7662,9 @@ components:
         type:
           allOf:
             - $ref: '#/components/schemas/TeamMembershipType'
+        userId:
+          type: string
+          nullable: true
         userName:
           type: string
           nullable: true
