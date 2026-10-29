@@ -11,9 +11,17 @@ import 'package:gruene_app/i18n/translations.g.dart';
 import 'package:gruene_app/swagger_generated_code/gruene_api.swagger.dart';
 
 class ProfileDetailScreen extends StatelessWidget {
-  final String profileId;
+  final String? profileId;
+  final String? userId;
 
-  const ProfileDetailScreen({super.key, required this.profileId});
+  const ProfileDetailScreen({super.key, this.profileId, this.userId})
+    : assert(profileId != null || userId != null, 'Either profileId or userId must be provided');
+
+  Future<PublicProfile> _loadProfile() {
+    final profileService = GetIt.I<ProfileApiService>();
+    final profileId = this.profileId;
+    return profileId != null ? profileService.getProfile(profileId) : profileService.getProfileByUserId(userId!);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +30,7 @@ class ProfileDetailScreen extends StatelessWidget {
     return Scaffold(
       appBar: MainAppBar(title: t.profiles.title),
       body: FutureLoadingScreen(
-        load: profile == null ? () => GetIt.I<ProfileApiService>().getProfile(profileId) : () async => profile,
+        load: profile == null ? _loadProfile : () async => profile,
         buildChild: (profile, extra) => SingleChildScrollView(
           padding: verticalScreenPadding,
           child: Column(
