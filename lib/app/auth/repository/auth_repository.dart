@@ -41,7 +41,7 @@ class AuthRepository {
     return null;
   }
 
-  Future<bool> login() async {
+  Future<bool> login({String? loginHint}) async {
     final authenticator = await _authenticatorService.getFirst();
     final loginId = Uuid().v4();
     final pollingTimer = authenticator != null ? _pollForChallenge(authenticator, loginId) : null;
@@ -56,6 +56,7 @@ class AuthRepository {
             scopes: ['openid', 'profile', 'email', 'offline_access'],
             additionalParameters: {'login_id': loginId},
             externalUserAgent: _externalUserAgent,
+            loginHint: loginHint,
           ),
         ),
       );
