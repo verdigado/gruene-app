@@ -154,9 +154,7 @@ class App extends StatelessWidget {
         BlocProvider(create: (context) => PushNotificationSettingsBloc()..add(LoadSettings())),
         BlocProvider(create: (context) => BookmarkCubit()),
       ],
-      child: MfaSetupLinkListener(
-        child: _AppRouter(navigatorKey: navigatorKey),
-      ),
+      child: MfaSetupLinkListener(child: _AppRouter(navigatorKey: navigatorKey)),
     );
   }
 }
