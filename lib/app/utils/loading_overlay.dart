@@ -20,7 +20,8 @@ class LoadingOverlay {
           ],
         ),
       );
-      Overlay.of(context, rootOverlay: true).insert(entry);
+      // Overlay.of does not work for the root navigator
+  Navigator.of(context, rootNavigator: true).overlay!.insert(entry);
       _entry = entry;
     }
     _refCount++;
@@ -37,8 +38,9 @@ class LoadingOverlay {
 Future<T?> tryAndNotify<T>({
   required Future<T> Function() function,
   required BuildContext context,
-  String? errorMessage,
   void Function(BuildContext rootContext, T value)? onSuccess,
+  String Function(Object error) getErrorMessage = getErrorMessage,
+  void Function(BuildContext rootContext, Object error)? onError,
   void Function(bool loading)? setLoading,
 }) async {
   final overlay = GetIt.I<LoadingOverlay>();
@@ -52,10 +54,7 @@ Future<T?> tryAndNotify<T>({
     return value;
   } catch (error) {
     if (rootContext.mounted) {
-      showSnackBar(
-        context: rootContext,
-        text: getErrorMessage(error, defaultMessage: errorMessage),
-      );
+      onError != null ? onError(rootContext, error) : showSnackBar(context: rootContext, text: getErrorMessage(error));
     }
   } finally {
     setLoading != null ? setLoading(false) : overlay._hide();
