@@ -24,7 +24,6 @@ class ProfileImageDeleteButton extends StatelessWidget {
     await tryAndNotify(
       function: () async => update(await GetIt.I<ProfileApiService>().deleteProfileImage(profileId: profile.id)),
       context: context,
-      errorMessage: t.profiles.profileImage.deleteError,
       setLoading: setLoading,
     );
   }
