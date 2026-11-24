@@ -10,7 +10,6 @@
     "edit": "Profilbild bearbeiten",
     "delete": "Profilbild löschen",
     "updated": "Profilbild gespeichert",
-    "deleteError": "Beim Löschen des Profilbildes ist leider ein Fehler aufgetreten.",
     "confirmDelete": {
       "title": "Profilbild löschen",
       "text": "Soll Dein Profilbild wirklich gelöscht werden?"
