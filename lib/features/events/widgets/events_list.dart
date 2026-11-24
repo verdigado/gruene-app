@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gruene_app/app/screens/error_screen.dart';
 import 'package:gruene_app/app/utils/date.dart';
 import 'package:gruene_app/app/utils/utils.dart';
+import 'package:gruene_app/app/widgets/pull_to_refresh.dart';
 import 'package:gruene_app/features/events/bloc/events_bloc.dart';
 import 'package:gruene_app/features/events/utils/utils.dart';
 import 'package:gruene_app/features/events/widgets/event_card.dart';
@@ -15,6 +16,12 @@ class EventsList extends StatelessWidget {
 
   const EventsList({super.key, required this.calendars, required this.refresh});
 
+  Future<void> _pullToRefresh(BuildContext context) async {
+    final bloc = context.read<EventsBloc>()..add(LoadEvents(force: true));
+    final state = await bloc.stream.firstWhere((state) => !state.loading);
+    if (state.error case final error?) throw error;
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -26,34 +33,40 @@ class EventsList extends StatelessWidget {
           if (state.loading) {
             return Center(child: CircularProgressIndicator());
           }
-          return ErrorScreen(errorMessage: t.events.noEvents, retry: refresh, icon: Icons.event_busy);
+          return PullToRefresh.fill(
+            onRefresh: () => _pullToRefresh(context),
+            child: ErrorScreen(errorMessage: t.events.noEvents, retry: refresh, icon: Icons.event_busy),
+          );
         }
 
-        return ListView.builder(
-          padding: EdgeInsets.only(bottom: 64),
-          itemCount: groupedEvents.length,
-          itemBuilder: (context, index) {
-            final group = groupedEvents[index];
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 24),
-                  child: Text(group.month.formattedMonth, style: theme.textTheme.titleMedium),
-                ),
-                ...group.events.map(
-                  (event) => EventCard(
-                    event: event.event,
-                    recurrence: event.recurrence,
-                    onTap: () => context.pushNested(
-                      event.event.id,
-                      extra: (recurrence: event.recurrence, calendar: event.event.calendar(calendars)),
+        return PullToRefresh(
+          onRefresh: () => _pullToRefresh(context),
+          child: ListView.builder(
+            padding: EdgeInsets.only(bottom: 64),
+            itemCount: groupedEvents.length,
+            itemBuilder: (context, index) {
+              final group = groupedEvents[index];
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 24),
+                    child: Text(group.month.formattedMonth, style: theme.textTheme.titleMedium),
+                  ),
+                  ...group.events.map(
+                    (event) => EventCard(
+                      event: event.event,
+                      recurrence: event.recurrence,
+                      onTap: () => context.pushNested(
+                        event.event.id,
+                        extra: (recurrence: event.recurrence, calendar: event.event.calendar(calendars)),
+                      ),
                     ),
                   ),
-                ),
-              ],
-            );
-          },
+                ],
+              );
+            },
+          ),
         );
       },
     );

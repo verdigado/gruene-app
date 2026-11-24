@@ -10,6 +10,7 @@ import 'package:gruene_app/app/utils/divisions.dart';
 import 'package:gruene_app/app/widgets/app_bar.dart';
 import 'package:gruene_app/app/widgets/full_width_image.dart';
 import 'package:gruene_app/app/widgets/html.dart';
+import 'package:gruene_app/app/widgets/pull_to_refresh.dart';
 import 'package:gruene_app/features/news/utils/utils.dart';
 import 'package:gruene_app/features/news/widgets/attachments.dart';
 import 'package:gruene_app/features/news/widgets/bookmark_button.dart';
@@ -29,49 +30,53 @@ class NewsDetailScreen extends StatelessWidget {
     return Scaffold(
       appBar: MainAppBar(title: t.news.newsDetail),
       body: FutureLoadingScreen(
-        load: newsItem == null ? () => newsService.getNewsById(newsId) : () async => newsItem,
+        load: () => newsService.getNewsById(newsId),
+        initialData: newsItem,
         buildChild: (news, extra) {
           final division = news.division;
-          return SizedBox(
-            width: double.infinity,
-            child: ListView(
-              children: [
-                SizedBox(
-                  width: double.infinity,
-                  child: NewsDetailImage(news: news),
-                ),
-                Stack(
-                  children: [
-                    Container(
-                      padding: screenPadding,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          division != null ? Text(division.shortDisplayName) : Container(),
-                          Text(
-                            news.title,
-                            style: theme.textTheme.titleLarge?.copyWith(
-                              fontFamily: 'GrueneTypeNeue',
-                              fontWeight: FontWeight.w400,
+          return PullToRefresh(
+            onRefresh: extra.refresh,
+            child: SizedBox(
+              width: double.infinity,
+              child: ListView(
+                children: [
+                  SizedBox(
+                    width: double.infinity,
+                    child: NewsDetailImage(news: news),
+                  ),
+                  Stack(
+                    children: [
+                      Container(
+                        padding: screenPadding,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            division != null ? Text(division.shortDisplayName) : Container(),
+                            Text(
+                              news.title,
+                              style: theme.textTheme.titleLarge?.copyWith(
+                                fontFamily: 'GrueneTypeNeue',
+                                fontWeight: FontWeight.w400,
+                              ),
                             ),
-                          ),
-                          SizedBox(height: 16),
-                          Text(
-                            t.common.updatedAt(date: news.createdAt.formattedDate),
-                            style: theme.textTheme.labelSmall,
-                          ),
-                          CustomHtml(data: news.body.content),
-                          Attachments(attachments: news.attachments),
-                        ],
+                            SizedBox(height: 16),
+                            Text(
+                              t.common.updatedAt(date: news.createdAt.formattedDate),
+                              style: theme.textTheme.labelSmall,
+                            ),
+                            CustomHtml(data: news.body.content),
+                            Attachments(attachments: news.attachments),
+                          ],
+                        ),
                       ),
-                    ),
-                    Positioned(
-                      right: 0,
-                      child: BookmarkButton(news: news, color: ThemeColors.text),
-                    ),
-                  ],
-                ),
-              ],
+                      Positioned(
+                        right: 0,
+                        child: BookmarkButton(news: news, color: ThemeColors.text),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           );
         },
