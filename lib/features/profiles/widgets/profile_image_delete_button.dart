@@ -18,6 +18,7 @@ class ProfileImageDeleteButton extends StatelessWidget {
       context,
       title: t.profiles.profileImage.confirmDelete.title,
       content: Text(t.profiles.profileImage.confirmDelete.text),
+      label: t.common.actions.delete,
     );
     if (confirmed != true || !context.mounted) return;
 

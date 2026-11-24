@@ -16,13 +16,22 @@ Future<bool?> showAlertDialog(BuildContext context, {required String title, requ
       ),
     );
 
-Future<bool?> showConfirmationDialog(BuildContext context, {required String title, required Widget content}) =>
-    showAlertDialog(
-      context,
-      title: title,
-      content: content,
-      action: TextButton(
-        onPressed: () => Navigator.of(context).pop(true),
-        child: Text(t.common.actions.confirm, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-      ),
-    );
+Future<bool?> showConfirmationDialog(
+  BuildContext context, {
+  required String title,
+  required Widget content,
+  required String label,
+  void Function()? onConfirmed,
+}) async {
+  final confirmed = await showAlertDialog(
+    context,
+    title: title,
+    content: content,
+    action: TextButton(
+      onPressed: () => Navigator.of(context).pop(true),
+      child: Text(label, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+    ),
+  );
+  if (confirmed == true) onConfirmed?.call();
+  return confirmed;
+}
