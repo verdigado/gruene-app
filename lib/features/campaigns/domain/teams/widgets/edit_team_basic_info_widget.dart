@@ -3,8 +3,8 @@ import 'package:get_it/get_it.dart';
 import 'package:gruene_app/app/services/api/team_api_service.dart';
 import 'package:gruene_app/app/utils/extensions.dart';
 import 'package:gruene_app/app/utils/show_snack_bar.dart';
+import 'package:gruene_app/app/widgets/modal_bottom_sheet.dart';
 import 'package:gruene_app/app/widgets/text_input_field.dart';
-import 'package:gruene_app/features/campaigns/domain/shared/widgets/close_save_widget.dart';
 import 'package:gruene_app/features/campaigns/domain/shared/widgets/multiline_text_input_field.dart';
 import 'package:gruene_app/features/campaigns/helper/team_helper.dart';
 import 'package:gruene_app/i18n/translations.g.dart';
@@ -43,36 +43,29 @@ class _EditTeamBasicInfoWidgetState extends State<EditTeamBasicInfoWidget> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return SizedBox(
-      height: 283,
-      child: Container(
-        padding: EdgeInsets.all(16),
-        child: Column(
-          children: [
-            CloseSaveWidget(onClose: onClose, onSave: onSave, saveLabelText: t.common.actions.save),
-            Column(
-              children: [
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(t.campaigns.team.edit.title, style: theme.textTheme.titleMedium),
-                ),
-                TextInputField(labelText: t.campaigns.team.nameLabel, textController: teamNameTextController),
-                MultiLineTextInputField(
-                  labelText: t.campaigns.team.descriptionLabel,
-                  textController: teamDescriptionTextController,
-                  hint: '',
-                  maxLength: 400,
-                ),
-              ],
+    return ModalBottomSheet(
+      title: t.campaigns.team.edit.title,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextInputField(labelText: t.campaigns.team.nameLabel, textController: teamNameTextController),
+          MultiLineTextInputField(
+            labelText: t.campaigns.team.descriptionLabel,
+            textController: teamDescriptionTextController,
+            hint: '',
+            maxLength: 400,
+          ),
+          SizedBox(height: 16),
+          FilledButton(
+            onPressed: onSave,
+            child: Text(
+              t.common.actions.save,
+              style: theme.textTheme.titleMedium?.apply(color: theme.colorScheme.surface),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
-  }
-
-  void onClose() {
-    Navigator.pop(context);
   }
 
   Future<void> onSave() async {

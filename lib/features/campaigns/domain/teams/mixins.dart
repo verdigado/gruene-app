@@ -1,13 +1,11 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
-import 'package:gruene_app/app/constants/design_constants.dart';
 import 'package:gruene_app/app/models/campaigns/team/new_team_details.dart';
 import 'package:gruene_app/app/services/api/base_api_service.dart';
 import 'package:gruene_app/app/services/api/team_api_service.dart';
 import 'package:gruene_app/app/theme/theme.dart';
 import 'package:gruene_app/app/utils/show_snack_bar.dart';
+import 'package:gruene_app/app/widgets/modal_bottom_sheet.dart';
 import 'package:gruene_app/features/campaigns/core/services/team_creation_service.dart';
 import 'package:gruene_app/features/campaigns/domain/teams/widgets/new_team_basic_info_widget.dart';
 import 'package:gruene_app/features/campaigns/domain/teams/widgets/new_team_select_division_widget.dart';

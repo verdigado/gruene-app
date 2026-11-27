@@ -3,7 +3,7 @@ import 'package:gruene_app/app/models/campaigns/team/new_team_details.dart';
 import 'package:gruene_app/app/theme/theme.dart';
 import 'package:gruene_app/app/utils/profiles.dart';
 import 'package:gruene_app/app/utils/show_snack_bar.dart';
-import 'package:gruene_app/features/campaigns/domain/shared/widgets/close_save_widget.dart';
+import 'package:gruene_app/app/widgets/modal_bottom_sheet.dart';
 import 'package:gruene_app/features/campaigns/helper/profile_search_helper.dart';
 import 'package:gruene_app/features/campaigns/helper/search_action_state.dart';
 import 'package:gruene_app/i18n/translations.g.dart';
@@ -23,70 +23,54 @@ class _NewTeamSelectTeamLeadWidgetState extends State<NewTeamSelectTeamLeadWidge
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return SizedBox(
-      height: 183,
-      child: Container(
-        padding: EdgeInsets.all(16),
-        child: Column(
-          children: [
-            CloseSaveWidget(onClose: onClose, onSave: onSave, saveLabelText: t.common.actions.next),
-            Column(
-              children: [
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(t.campaigns.team.selectTeamLead.title, style: theme.textTheme.titleMedium),
-                ),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    t.campaigns.team.selectTeamLead.hint,
-                    style: theme.textTheme.labelMedium?.apply(color: ThemeColors.text),
-                  ),
-                ),
-                SizedBox(height: 16),
-                FutureBuilder(
-                  future: _getCurrentTeamLeadProfile(),
-                  builder: (context, snapshot) {
-                    if (snapshot.connectionState == ConnectionState.done) {
-                      var teamLeadFullName = snapshot.data?.fullName ?? t.common.notAvailable;
-                      return Row(
+    return ModalBottomSheet(
+      title: t.campaigns.team.selectTeamLead.title,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            t.campaigns.team.selectTeamLead.hint,
+            style: theme.textTheme.labelMedium?.apply(color: ThemeColors.text),
+          ),
+          SizedBox(height: 16),
+          FutureBuilder(
+            future: _getCurrentTeamLeadProfile(),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.done) {
+                var teamLeadFullName = snapshot.data?.fullName ?? t.common.notAvailable;
+                return Row(
+                  children: [
+                    Expanded(child: Text(teamLeadFullName, style: theme.textTheme.titleMedium)),
+                    GestureDetector(
+                      onTap: onChangeTeamLead,
+                      child: Row(
                         children: [
-                          Expanded(child: Text(teamLeadFullName, style: theme.textTheme.titleMedium)),
-                          GestureDetector(
-                            onTap: onChangeTeamLead,
-                            child: Row(
-                              children: [
-                                Align(
-                                  alignment: Alignment.centerRight,
-                                  child: Text(
-                                    t.common.actions.change,
-                                    style: theme.textTheme.labelMedium?.apply(color: ThemeColors.text),
-                                  ),
-                                ),
-                                Align(
-                                  alignment: Alignment.centerRight,
-                                  child: Icon(Icons.chevron_right, color: theme.textTheme.bodyLarge?.color),
-                                ),
-                              ],
-                            ),
+                          Text(
+                            t.common.actions.change,
+                            style: theme.textTheme.labelMedium?.apply(color: ThemeColors.text),
                           ),
+                          Icon(Icons.chevron_right, color: theme.textTheme.bodyLarge?.color),
                         ],
-                      );
-                    } else {
-                      return Row(children: [Text(t.common.actions.loading)]);
-                    }
-                  },
-                ),
-              ],
+                      ),
+                    ),
+                  ],
+                );
+              } else {
+                return Row(children: [Text(t.common.actions.loading)]);
+              }
+            },
+          ),
+          SizedBox(height: 16),
+          FilledButton(
+            onPressed: onSave,
+            child: Text(
+              t.common.actions.next,
+              style: theme.textTheme.titleMedium?.apply(color: theme.colorScheme.surface),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
-  }
-
-  void onClose() {
-    Navigator.pop(context);
   }
 
   void onSave() {

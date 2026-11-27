@@ -7,8 +7,8 @@ import 'package:gruene_app/app/services/api/profile_api_service.dart';
 import 'package:gruene_app/app/services/converters.dart';
 import 'package:gruene_app/app/theme/theme.dart';
 import 'package:gruene_app/app/utils/show_snack_bar.dart';
+import 'package:gruene_app/app/widgets/modal_bottom_sheet.dart';
 import 'package:gruene_app/features/campaigns/core/converters.dart';
-import 'package:gruene_app/features/campaigns/domain/shared/widgets/close_save_widget.dart';
 import 'package:gruene_app/features/campaigns/helper/division_search_helper.dart';
 import 'package:gruene_app/i18n/translations.g.dart';
 import 'package:gruene_app/swagger_generated_code/gruene_api.swagger.dart';
@@ -49,61 +49,49 @@ class _NewTeamSelectDivisionWidgetState extends State<NewTeamSelectDivisionWidge
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return SizedBox(
-      height: 170,
-      child: Container(
-        padding: EdgeInsets.all(16),
-        child: Column(
-          children: [
-            CloseSaveWidget(onClose: onClose, onSave: onSave, saveLabelText: t.common.actions.next),
-            Column(
-              children: [
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(t.campaigns.team.selectDivision.title, style: theme.textTheme.titleMedium),
-                ),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    t.campaigns.team.selectDivision.hint,
-                    style: theme.textTheme.labelMedium?.apply(color: ThemeColors.text),
-                  ),
-                ),
-                SizedBox(height: 16),
-                _loading
-                    ? Row(children: [Text(t.common.actions.loading)])
-                    : Row(
+    return ModalBottomSheet(
+      title: t.campaigns.team.selectDivision.title,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            t.campaigns.team.selectDivision.hint,
+            style: theme.textTheme.labelMedium?.apply(color: ThemeColors.text),
+          ),
+          SizedBox(height: 16),
+          _loading
+              ? Row(children: [Text(t.common.actions.loading)])
+              : Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        currentDivision?.shortName ?? t.common.notAvailable,
+                        style: theme.textTheme.titleMedium,
+                      ),
+                    ),
+                    GestureDetector(
+                      onTap: onChangeDivision,
+                      child: Row(
                         children: [
-                          Expanded(
-                            child: Text(
-                              currentDivision?.shortName ?? t.common.notAvailable,
-                              style: theme.textTheme.titleMedium,
-                            ),
+                          Text(
+                            t.common.actions.change,
+                            style: theme.textTheme.labelMedium?.apply(color: ThemeColors.text),
                           ),
-                          GestureDetector(
-                            onTap: onChangeDivision,
-                            child: Row(
-                              children: [
-                                Align(
-                                  alignment: Alignment.centerRight,
-                                  child: Text(
-                                    t.common.actions.change,
-                                    style: theme.textTheme.labelMedium?.apply(color: ThemeColors.text),
-                                  ),
-                                ),
-                                Align(
-                                  alignment: Alignment.centerRight,
-                                  child: Icon(Icons.chevron_right, color: theme.textTheme.bodyLarge?.color),
-                                ),
-                              ],
-                            ),
-                          ),
+                          Icon(Icons.chevron_right, color: theme.textTheme.bodyLarge?.color),
                         ],
                       ),
-              ],
+                    ),
+                  ],
+                ),
+          SizedBox(height: 16),
+          FilledButton(
+            onPressed: onSave,
+            child: Text(
+              t.common.actions.next,
+              style: theme.textTheme.titleMedium?.apply(color: theme.colorScheme.surface),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -119,10 +107,6 @@ class _NewTeamSelectDivisionWidgetState extends State<NewTeamSelectDivisionWidge
     }
 
     Navigator.pop(context, widget.newTeamDetails.copyWith(assignedDivision: currentDivision));
-  }
-
-  void onClose() {
-    Navigator.pop(context);
   }
 
   Future<Division?> _getCurrentDivision() async {

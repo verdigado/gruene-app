@@ -1,9 +1,7 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
-import 'package:gruene_app/app/constants/design_constants.dart';
 import 'package:gruene_app/app/theme/theme.dart';
 import 'package:gruene_app/app/utils/extensions.dart';
+import 'package:gruene_app/app/widgets/modal_bottom_sheet.dart';
 import 'package:gruene_app/features/campaigns/core/converters.dart';
 import 'package:gruene_app/features/campaigns/domain/teams/widgets/edit_team_basic_info_widget.dart';
 import 'package:gruene_app/features/campaigns/domain/teams/widgets/edit_team_members_widget.dart';
@@ -96,22 +94,7 @@ class TeamProfile extends StatelessWidget {
   }
 
   Future<void> _onEditTeam(BuildContext context) async {
-    final theme = Theme.of(context);
-
-    var newTeamWidget = EditTeamBasicInfoWidget(team: currentTeam);
-    var result = await showModalBottomSheet<Team>(
-      context: context,
-      builder: (context) => Padding(
-        padding: EdgeInsetsGeometry.only(
-          bottom: max(MediaQuery.of(context).viewInsets.bottom, DesignConstants.bottomPadding),
-        ),
-        child: newTeamWidget,
-      ),
-      isScrollControlled: true,
-      isDismissible: true,
-      useRootNavigator: true,
-      backgroundColor: theme.colorScheme.surface,
-    );
+    var result = await showSheet<Team>(context, builder: (_) => EditTeamBasicInfoWidget(team: currentTeam));
 
     if (context.mounted) {
       if (result != null) {
@@ -121,22 +104,10 @@ class TeamProfile extends StatelessWidget {
   }
 
   Future<void> _onEditTeamMembers(BuildContext context) async {
-    final theme = Theme.of(context);
-
-    var editTeamMembersWidget = EditTeamMembersWidget(team: currentTeam, currentUser: currentUser);
     var result =
-        await showModalBottomSheet<bool>(
-          context: context,
-          builder: (context) => Padding(
-            padding: EdgeInsets.only(
-              bottom: max(MediaQuery.of(context).viewInsets.bottom, DesignConstants.bottomPadding),
-            ),
-            child: editTeamMembersWidget,
-          ),
-          isScrollControlled: true,
-          isDismissible: true,
-          useRootNavigator: true,
-          backgroundColor: theme.colorScheme.surface,
+        await showSheet<bool>(
+          context,
+          builder: (_) => EditTeamMembersWidget(team: currentTeam, currentUser: currentUser),
         ) ??
         false;
 

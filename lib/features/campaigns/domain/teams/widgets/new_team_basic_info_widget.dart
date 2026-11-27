@@ -4,8 +4,8 @@ import 'package:gruene_app/app/models/campaigns/team/new_team_details.dart';
 import 'package:gruene_app/app/services/api/profile_api_service.dart';
 import 'package:gruene_app/app/services/api/user_api_service.dart';
 import 'package:gruene_app/app/utils/show_snack_bar.dart';
+import 'package:gruene_app/app/widgets/modal_bottom_sheet.dart';
 import 'package:gruene_app/app/widgets/text_input_field.dart';
-import 'package:gruene_app/features/campaigns/domain/shared/widgets/close_save_widget.dart';
 import 'package:gruene_app/features/campaigns/domain/shared/widgets/multiline_text_input_field.dart';
 import 'package:gruene_app/features/campaigns/helper/team_helper.dart';
 import 'package:gruene_app/i18n/translations.g.dart';
@@ -34,47 +34,40 @@ class _NewTeamBasicInfoWidgetState extends State<NewTeamBasicInfoWidget> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return SizedBox(
-      height: 331,
-      child: Container(
-        padding: EdgeInsets.all(16),
-        child: Column(
-          children: [
-            CloseSaveWidget(onClose: onClose, onSave: onSave, saveLabelText: t.common.actions.next),
-            Column(
-              children: [
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(t.campaigns.team.create.title, style: theme.textTheme.titleMedium),
-                ),
-                TextInputField(labelText: t.campaigns.team.nameLabel, textController: teamNameTextController),
-                MultiLineTextInputField(
-                  labelText: t.campaigns.team.descriptionLabel,
-                  textController: teamDescriptionTextController,
-                  hint: '',
-                  maxLength: 400,
-                ),
-                Row(
-                  children: [
-                    Expanded(child: Text(t.campaigns.team.selfJoin, style: theme.textTheme.labelMedium)),
-                    Switch(
-                      value: selfJoin,
-                      onChanged: (value) => setState(() {
-                        selfJoin = value;
-                      }),
-                    ),
-                  ],
-                ),
-              ],
+    return ModalBottomSheet(
+      title: t.campaigns.team.create.title,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextInputField(labelText: t.campaigns.team.nameLabel, textController: teamNameTextController),
+          MultiLineTextInputField(
+            labelText: t.campaigns.team.descriptionLabel,
+            textController: teamDescriptionTextController,
+            hint: '',
+            maxLength: 400,
+          ),
+          Row(
+            children: [
+              Expanded(child: Text(t.campaigns.team.selfJoin, style: theme.textTheme.labelMedium)),
+              Switch(
+                value: selfJoin,
+                onChanged: (value) => setState(() {
+                  selfJoin = value;
+                }),
+              ),
+            ],
+          ),
+          SizedBox(height: 16),
+          FilledButton(
+            onPressed: onSave,
+            child: Text(
+              t.common.actions.next,
+              style: theme.textTheme.titleMedium?.apply(color: theme.colorScheme.surface),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
-  }
-
-  void onClose() {
-    Navigator.pop(context);
   }
 
   Future<void> onSave() async {

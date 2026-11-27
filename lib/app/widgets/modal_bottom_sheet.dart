@@ -17,7 +17,25 @@ Future<T?> showSheet<T>(
   // Swiping down pops the sheet without consulting the PopScope, so unsaved changes would be discarded without asking
   enableDrag: false,
   isDismissible: isDismissible,
-  builder: builder,
+  // Lets the sheet move up above the keyboard, its height is limited in the builder instead
+  isScrollControlled: true,
+  useSafeArea: true,
+  builder: (context) {
+    final mediaQuery = MediaQuery.of(context);
+    return Padding(
+      padding: EdgeInsets.only(bottom: mediaQuery.viewInsets.bottom),
+      child: ConstrainedBox(
+        // Same max height as without isScrollControlled
+        constraints: BoxConstraints(maxHeight: mediaQuery.size.height * 9 / 16),
+        // The sheet is already above the keyboard, so the Scaffold must not shrink its body by the keyboard again
+        child: MediaQuery.removeViewInsets(
+          context: context,
+          removeBottom: true,
+          child: Builder(builder: builder),
+        ),
+      ),
+    );
+  },
 );
 
 class ModalBottomSheet extends StatelessWidget {

@@ -38,8 +38,7 @@ mixin NewTeamFlowMixin {
 
   /// Starts the team creation flow
   Future<void> _beginCreateNewTeam(BuildContext context) async {
-    final newTeamWidget = const NewTeamBasicInfoWidget();
-    final newDetails = await _showModalBottomSheet<NewTeamDetails>(newTeamWidget, context);
+    final newDetails = await showSheet<NewTeamDetails>(context, builder: (_) => const NewTeamBasicInfoWidget());
 
     if (!context.mounted) return;
     if (newDetails == null) return;
@@ -88,19 +87,21 @@ mixin NewTeamFlowMixin {
 
   /// Shows the division selection step
   Future<NewTeamDetails?> _showStepDivisionSelect(NewTeamDetails newTeamDetails, BuildContext context) async {
-    final newTeamWidget = NewTeamSelectDivisionWidget(
-      newTeamDetails: newTeamDetails,
-      currentUserInfo: getCurrentUserInfo(),
+    return await showSheet<NewTeamDetails>(
+      context,
+      builder: (_) =>
+          NewTeamSelectDivisionWidget(newTeamDetails: newTeamDetails, currentUserInfo: getCurrentUserInfo()),
     );
-    return await _showModalBottomSheet<NewTeamDetails>(newTeamWidget, context);
   }
 
   /// Shows the team lead selection step (skipped if self-join)
   Future<NewTeamDetails?> _showStepTeamLeadSelect(NewTeamDetails newTeamDetails, BuildContext context) async {
     NewTeamDetails? newDetails = newTeamDetails;
     if (!newDetails.selfJoin) {
-      final newTeamWidget = NewTeamSelectTeamLeadWidget(newTeamDetails: newTeamDetails);
-      newDetails = await _showModalBottomSheet<NewTeamDetails>(newTeamWidget, context);
+      newDetails = await showSheet<NewTeamDetails>(
+        context,
+        builder: (_) => NewTeamSelectTeamLeadWidget(newTeamDetails: newTeamDetails),
+      );
     }
     return newDetails;
   }
@@ -117,7 +118,7 @@ mixin NewTeamFlowMixin {
     while (!canceledOrSaved) {
       final newTeamWidget = NewTeamSelectTeamMemberWidget(newTeamDetails: newDetails!);
       if (!context.mounted) return;
-      newDetails = await _showModalBottomSheet<NewTeamDetails>(newTeamWidget, context);
+      newDetails = await showSheet<NewTeamDetails>(context, builder: (_) => newTeamWidget);
 
       if (newDetails != null) {
         final isCreatingUserInNewTeam = creationService.isCreatingUserInNewTeam(newDetails, currentUser);
@@ -133,21 +134,5 @@ mixin NewTeamFlowMixin {
         canceledOrSaved = true;
       }
     }
-  }
-
-  /// Shows a modal bottom sheet with the given child widget
-  Future<U?> _showModalBottomSheet<U>(Widget child, BuildContext context) async {
-    final theme = Theme.of(context);
-    return await showModalBottomSheet<U>(
-      context: context,
-      builder: (context) => Padding(
-        padding: EdgeInsets.only(bottom: max(MediaQuery.of(context).viewInsets.bottom, DesignConstants.bottomPadding)),
-        child: child,
-      ),
-      isScrollControlled: true,
-      isDismissible: true,
-      useRootNavigator: true,
-      backgroundColor: theme.colorScheme.surface,
-    );
   }
 }

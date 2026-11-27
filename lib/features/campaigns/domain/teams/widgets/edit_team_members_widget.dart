@@ -6,8 +6,8 @@ import 'package:gruene_app/app/utils/extensions.dart';
 import 'package:gruene_app/app/utils/logger.dart';
 import 'package:gruene_app/app/utils/show_snack_bar.dart';
 import 'package:gruene_app/app/widgets/icon.dart';
+import 'package:gruene_app/app/widgets/modal_bottom_sheet.dart';
 import 'package:gruene_app/features/campaigns/domain/shared/mixins.dart';
-import 'package:gruene_app/features/campaigns/domain/shared/widgets/close_save_widget.dart';
 import 'package:gruene_app/features/campaigns/helper/profile_search_helper.dart';
 import 'package:gruene_app/features/campaigns/helper/search_action_state.dart';
 import 'package:gruene_app/i18n/translations.g.dart';
@@ -35,33 +35,10 @@ class _EditTeamMembersWidgetState extends State<EditTeamMembersWidget> with Conf
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return SizedBox(
-      height: 300,
-      child: Container(
-        padding: EdgeInsets.all(16),
-        child: Column(
-          children: [
-            CloseSaveWidget(onClose: onClose),
-            Column(
-              children: [
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(t.campaigns.team.editMembers.title, style: theme.textTheme.titleMedium),
-                ),
-                SizedBox(height: 16),
-
-                SizedBox(
-                  height: 200,
-                  child: SingleChildScrollView(
-                    child: Column(children: [..._getMembersWidget(), _getAddTeamMemberAction()]),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
+    return ModalBottomSheet(
+      title: t.campaigns.team.editMembers.title,
+      onClose: onClose,
+      child: Column(children: [..._getMembersWidget(), _getAddTeamMemberAction()]),
     );
   }
 

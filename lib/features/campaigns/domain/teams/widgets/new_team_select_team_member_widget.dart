@@ -3,7 +3,7 @@ import 'package:gruene_app/app/models/campaigns/team/new_team_details.dart';
 import 'package:gruene_app/app/theme/theme.dart';
 import 'package:gruene_app/app/utils/profiles.dart';
 import 'package:gruene_app/app/widgets/icon.dart';
-import 'package:gruene_app/features/campaigns/domain/shared/widgets/close_save_widget.dart';
+import 'package:gruene_app/app/widgets/modal_bottom_sheet.dart';
 import 'package:gruene_app/features/campaigns/helper/profile_search_helper.dart';
 import 'package:gruene_app/features/campaigns/helper/search_action_state.dart';
 import 'package:gruene_app/i18n/translations.g.dart';
@@ -29,82 +29,55 @@ class _NewTeamSelectTeamMemberWidgetState extends State<NewTeamSelectTeamMemberW
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return SizedBox(
-      height: 333,
-      child: Container(
-        padding: EdgeInsets.all(16),
-        child: Column(
-          children: [
-            CloseSaveWidget(onClose: onClose, onSave: onSave),
-            Column(
-              children: [
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(t.campaigns.team.selectTeamMembers.title, style: theme.textTheme.titleMedium),
-                ),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    t.campaigns.team.selectTeamMembers.hint,
-                    style: theme.textTheme.labelMedium?.apply(color: ThemeColors.text),
+    return ModalBottomSheet(
+      title: t.campaigns.team.selectTeamMembers.title,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            t.campaigns.team.selectTeamMembers.hint,
+            style: theme.textTheme.labelMedium?.apply(color: ThemeColors.text),
+          ),
+          SizedBox(height: 16),
+          FutureBuilder(
+            future: _getCurrentTeamLeadProfile(),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.done) {
+                var teamLeadFullname = snapshot.data?.fullName ?? t.common.notAvailable;
+                return Container(
+                  decoration: BoxDecoration(
+                    border: Border(bottom: BorderSide(color: ThemeColors.textLight)),
                   ),
-                ),
-                SizedBox(height: 16),
-                FutureBuilder(
-                  future: _getCurrentTeamLeadProfile(),
-                  builder: (context, snapshot) {
-                    if (snapshot.connectionState == ConnectionState.done) {
-                      var teamLeadFullname = snapshot.data?.fullName ?? t.common.notAvailable;
-                      return Container(
-                        decoration: BoxDecoration(
-                          border: Border(bottom: BorderSide(color: ThemeColors.textLight)),
-                        ),
-                        padding: EdgeInsets.symmetric(vertical: 6),
-                        child: Row(
-                          children: [
-                            Expanded(child: Text(teamLeadFullname, style: theme.textTheme.titleMedium)),
-                            Row(
-                              children: [
-                                Align(
-                                  alignment: Alignment.centerRight,
-                                  child: Text(
-                                    t.campaigns.team.teamLead,
-                                    style: theme.textTheme.labelMedium?.apply(color: ThemeColors.text),
-                                  ),
-                                ),
-                                SizedBox(width: 12),
-                                Align(
-                                  alignment: Alignment.centerRight,
-                                  child: CustomIcon(path: 'assets/icons/chess_queen.svg', color: ThemeColors.textDark),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      );
-                    } else {
-                      return Row(children: [Text(t.common.actions.loading)]);
-                    }
-                  },
-                ),
-                SizedBox(
-                  height: 150,
-                  child: SingleChildScrollView(
-                    child: Column(
-                      children: [...(List<int>.generate(9, (i) => i + 1).map((i) => _getMemberWidget(i - 1)))],
-                    ),
+                  padding: EdgeInsets.symmetric(vertical: 6),
+                  child: Row(
+                    children: [
+                      Expanded(child: Text(teamLeadFullname, style: theme.textTheme.titleMedium)),
+                      Text(
+                        t.campaigns.team.teamLead,
+                        style: theme.textTheme.labelMedium?.apply(color: ThemeColors.text),
+                      ),
+                      SizedBox(width: 12),
+                      CustomIcon(path: 'assets/icons/chess_queen.svg', color: ThemeColors.textDark),
+                    ],
                   ),
-                ),
-              ],
+                );
+              } else {
+                return Row(children: [Text(t.common.actions.loading)]);
+              }
+            },
+          ),
+          ...List<int>.generate(9, (i) => i + 1).map((i) => _getMemberWidget(i - 1)),
+          SizedBox(height: 16),
+          FilledButton(
+            onPressed: onSave,
+            child: Text(
+              t.common.actions.save,
+              style: theme.textTheme.titleMedium?.apply(color: theme.colorScheme.surface),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
-  }
-
-  void onClose() {
-    Navigator.pop(context);
   }
 
   void onSave() {
