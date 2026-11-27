@@ -8,6 +8,7 @@ import 'package:gruene_app/i18n/translations.g.dart';
 Future<T?> showSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
+  bool isDismissible = true,
 }) => showModalBottomSheet<T?>(
   context: context,
   useRootNavigator: true,
@@ -15,6 +16,7 @@ Future<T?> showSheet<T>(
   clipBehavior: Clip.antiAlias,
   // Swiping down pops the sheet without consulting the PopScope, so unsaved changes would be discarded without asking
   enableDrag: false,
+  isDismissible: isDismissible,
   builder: builder,
 );
 
@@ -25,6 +27,7 @@ class ModalBottomSheet extends StatelessWidget {
   final Widget child;
   final Widget? aside;
   final bool hasUnsavedChanges;
+  final bool isDismissible;
   final void Function()? onClose;
   final void Function()? goBack;
 
@@ -38,6 +41,7 @@ class ModalBottomSheet extends StatelessWidget {
     this.title,
     this.leading,
     this.hasUnsavedChanges = false,
+    this.isDismissible = true,
   });
 
   @override
@@ -49,9 +53,9 @@ class ModalBottomSheet extends StatelessWidget {
     final goBack = this.goBack;
 
     return PopScope(
-      canPop: !hasUnsavedChanges,
+      canPop: isDismissible && !hasUnsavedChanges,
       onPopInvokedWithResult: (didPop, result) {
-        if (!didPop) discardChanges(context);
+        if (!didPop && isDismissible) discardChanges(context);
       },
       // The Scaffold is necessary to display snackbars with the bottom sheet opened
       child: Scaffold(
@@ -60,7 +64,7 @@ class ModalBottomSheet extends StatelessWidget {
                 automaticallyImplyLeading: false,
                 leading: leading ?? (goBack != null ? BackButton(onPressed: goBack) : null),
                 title: title != null ? Text(title, style: theme.textTheme.titleMedium) : null,
-                actions: [CloseButton(onPressed: onClose ?? Navigator.of(context).maybePop)],
+                actions: [if (isDismissible) CloseButton(onPressed: onClose ?? Navigator.of(context).maybePop)],
                 actionsPadding: EdgeInsets.only(right: 4),
                 titleSpacing: leading == null ? horizontalScreenPaddingValue : 0,
                 scrolledUnderElevation: 0,
@@ -95,7 +99,7 @@ class ModalBottomSheet extends StatelessWidget {
                 alignment: Alignment.topLeft,
                 child: BackButton(onPressed: goBack),
               ),
-            if (image != null) DialogCloseButton(onClose: onClose),
+            if (image != null && isDismissible) DialogCloseButton(onClose: onClose),
             ?aside,
           ],
         ),
