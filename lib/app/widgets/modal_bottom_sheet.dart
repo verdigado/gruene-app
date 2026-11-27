@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:gruene_app/app/constants/constants.dart';
-import 'package:gruene_app/app/constants/design_constants.dart';
 import 'package:gruene_app/app/widgets/alert.dart';
 import 'package:gruene_app/app/widgets/dialog.dart';
 import 'package:gruene_app/app/widgets/full_width_image.dart';
@@ -72,23 +71,23 @@ class ModalBottomSheet extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 8,
-                children: [
-                  if (image != null) ...[
-                    FullWidthImage(image: image, heightRatio: 9 / 16),
-                    if (title != null) Padding(
-                      padding: horizontalScreenPadding,
-                      child: Text(title, style: theme.textTheme.titleMedium),
-                    ),
+              child: SafeArea(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 8,
+                  children: [
+                    if (image != null) ...[
+                      FullWidthImage(image: image, heightRatio: 9 / 16),
+                      if (title != null)
+                        Padding(
+                          padding: horizontalScreenPadding,
+                          child: Text(title, style: theme.textTheme.titleMedium),
+                        ),
+                    ],
+                    Padding(padding: screenPadding.copyWith(top: 0), child: child),
                   ],
-                  Padding(
-                    padding: horizontalScreenPadding.copyWith(bottom: DesignConstants.bottomPadding),
-                    child: child,
-                  ),
-                ],
+                ),
               ),
             ),
             if (image != null && goBack != null)
