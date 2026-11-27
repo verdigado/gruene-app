@@ -11,8 +11,8 @@ import 'package:gruene_app/app/utils/extensions.dart';
 import 'package:gruene_app/app/utils/logger.dart';
 import 'package:gruene_app/app/utils/open_url.dart';
 import 'package:gruene_app/app/utils/utils.dart';
-import 'package:gruene_app/app/widgets/dialog.dart';
 import 'package:gruene_app/app/widgets/icon.dart';
+import 'package:gruene_app/app/widgets/modal_bottom_sheet.dart';
 import 'package:gruene_app/features/campaigns/core/converters.dart';
 import 'package:gruene_app/features/campaigns/helper/app_timers.dart';
 import 'package:gruene_app/features/campaigns/helper/campaign_constants.dart';
@@ -125,7 +125,7 @@ class _CampaignSelectWidgetState extends State<CampaignSelectWidget> {
 
   @override
   Widget build(BuildContext context) {
-    var titleText = '', hintText = '', height = 300.0;
+    var titleText = '', hintText = '';
 
     switch (widget.mode) {
       case CampaignSelectMode.normal:
@@ -139,75 +139,63 @@ class _CampaignSelectWidgetState extends State<CampaignSelectWidget> {
       case CampaignSelectMode.statistics:
         titleText = t.campaigns.select.statistics.title;
         hintText = t.campaigns.select.statistics.hint;
-        height = 450;
         break;
     }
 
     var theme = Theme.of(context);
-    return SizedBox(
-      height: height,
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 16),
-        child: Column(
-          children: [
-            Row(
+    return ModalBottomSheet(
+      leading: Icon(Icons.how_to_vote_outlined),
+      title: titleText,
+      isDismissible: widget.mode != CampaignSelectMode.enforceSelect,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(hintText, style: theme.textTheme.bodySmall),
+          SizedBox(height: 16),
+          _loading
+              ? Center(
+                  child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator()),
+                )
+              : RadioGroup(
+                  groupValue: _selectedCampaignId,
+                  onChanged: (value) => _select(value!),
+                  child: Column(
+                    children: [
+                      widget.mode == CampaignSelectMode.statistics
+                          ? _getCampaignRadioTile(null, theme)
+                          : SizedBox.shrink(),
+                      ..._activeCampaigns.map((c) => _getCampaignRadioTile(c, theme)),
+                    ],
+                  ),
+                ),
+          Container(
+            height: 45,
+            padding: EdgeInsets.symmetric(vertical: 6),
+            child: Row(
               spacing: 8,
+              crossAxisAlignment: .center,
               children: [
-                Icon(Icons.how_to_vote_outlined, color: ThemeColors.text),
-                Text(titleText, style: theme.textTheme.titleLarge),
-                Spacer(),
-                widget.mode != CampaignSelectMode.enforceSelect ? DialogCloseButton() : SizedBox(height: 64),
+                CustomIcon(path: 'assets/icons/chat_info.svg', color: ThemeColors.primary),
+
+                GestureDetector(
+                  onTap: () {
+                    logger.i('START');
+                    var url = Config.requestCampaignUrl;
+                    openUrl(url, context);
+                  },
+
+                  child: Text(
+                    t.campaigns.select.reportMissingCampaign,
+                    style: theme.textTheme.labelLarge?.apply(
+                      color: ThemeColors.primary,
+                      decoration: TextDecoration.underline,
+                    ),
+                  ),
+                ),
               ],
             ),
-            Text(hintText, style: theme.textTheme.bodySmall),
-            SizedBox(height: 16),
-            _loading
-                ? Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator())
-                : Expanded(
-                    child: SingleChildScrollView(
-                      child: RadioGroup(
-                        groupValue: _selectedCampaignId,
-                        onChanged: (value) => _select(value!),
-                        child: Column(
-                          children: [
-                            widget.mode == CampaignSelectMode.statistics
-                                ? _getCampaignRadioTile(null, theme)
-                                : SizedBox.shrink(),
-                            ..._activeCampaigns.map((c) => _getCampaignRadioTile(c, theme)),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-            Container(
-              height: 45,
-              padding: EdgeInsets.symmetric(vertical: 6),
-              child: Row(
-                spacing: 8,
-                crossAxisAlignment: .center,
-                children: [
-                  CustomIcon(path: 'assets/icons/chat_info.svg', color: ThemeColors.primary),
-
-                  GestureDetector(
-                    onTap: () {
-                      logger.i('START');
-                      var url = Config.requestCampaignUrl;
-                      openUrl(url, context);
-                    },
-
-                    child: Text(
-                      t.campaigns.select.reportMissingCampaign,
-                      style: theme.textTheme.labelLarge?.apply(
-                        color: ThemeColors.primary,
-                        decoration: TextDecoration.underline,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
