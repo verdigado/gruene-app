@@ -27,8 +27,8 @@ void main() {
     );
   }
 
-  Finder decreaseButton() => find.byTooltip('$_label verringern');
-  Finder increaseButton() => find.byTooltip('$_label erhöhen');
+  Finder decreaseButton() => find.bySemanticsLabel('$_label verringern');
+  Finder increaseButton() => find.bySemanticsLabel('$_label erhöhen');
   bool isEnabled(WidgetTester tester, Finder button) =>
       tester.widget<IconButton>(find.ancestor(of: button, matching: find.byType(IconButton)).first).onPressed != null;
 
@@ -69,6 +69,73 @@ void main() {
 
     expect(controller.text, '999');
     expect(isEnabled(tester, increaseButton()), isFalse);
+  });
+
+  Future<void> hold(WidgetTester tester, Finder button, Duration duration) async {
+    final gesture = await tester.startGesture(tester.getCenter(button));
+    await tester.pump(duration);
+    await gesture.up();
+    await tester.pump();
+  }
+
+  testWidgets('a short press steps once on release', (tester) async {
+    await pumpCounter(tester, initial: '0');
+
+    final gesture = await tester.startGesture(tester.getCenter(increaseButton()));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(controller.text, '0');
+    await gesture.up();
+    await tester.pump();
+
+    expect(controller.text, '1');
+  });
+
+  testWidgets('holding + repeats the step with increasing speed', (tester) async {
+    await pumpCounter(tester, initial: '0');
+
+    await hold(tester, increaseButton(), const Duration(seconds: 2));
+    final afterTwoSeconds = int.parse(controller.text);
+    expect(afterTwoSeconds, inInclusiveRange(22, 28));
+
+    controller.text = '0';
+    await hold(tester, increaseButton(), const Duration(seconds: 3));
+    expect(int.parse(controller.text), inInclusiveRange(42, 48));
+  });
+
+  testWidgets('holding does not show a tooltip', (tester) async {
+    await pumpCounter(tester, initial: '0');
+
+    final gesture = await tester.startGesture(tester.getCenter(increaseButton()));
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.byType(Tooltip), findsNothing);
+    await gesture.up();
+  });
+
+  testWidgets('releasing stops the repeating', (tester) async {
+    await pumpCounter(tester, initial: '0');
+
+    await hold(tester, increaseButton(), const Duration(seconds: 1));
+    final valueOnRelease = controller.text;
+    await tester.pump(const Duration(seconds: 2));
+
+    expect(controller.text, valueOnRelease);
+  });
+
+  testWidgets('holding − stops at 0', (tester) async {
+    await pumpCounter(tester, initial: '5');
+
+    await hold(tester, decreaseButton(), const Duration(seconds: 2));
+
+    expect(controller.text, '0');
+  });
+
+  testWidgets('holding + stops at the maximum', (tester) async {
+    await pumpCounter(tester, initial: '990', max: 999);
+
+    await hold(tester, increaseButton(), const Duration(seconds: 3));
+
+    expect(controller.text, '999');
   });
 
   testWidgets('an empty field counts as 0', (tester) async {

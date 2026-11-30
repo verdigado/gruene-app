@@ -60,9 +60,9 @@ void main() {
       tester.widget<TextField>(counterField(label)).controller!.text;
   Finder saveButton() => find.descendant(of: find.byType(DeleteAndSaveWidget), matching: find.text('Speichern'));
 
-  Future<void> tapButton(WidgetTester tester, String tooltip) async {
-    await tester.ensureVisible(find.byTooltip(tooltip));
-    await tester.tap(find.byTooltip(tooltip));
+  Future<void> tapButton(WidgetTester tester, String semanticLabel) async {
+    await tester.ensureVisible(find.bySemanticsLabel(semanticLabel));
+    await tester.tap(find.bySemanticsLabel(semanticLabel));
     await tester.pump();
   }
 
