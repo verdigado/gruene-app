@@ -56,7 +56,7 @@ class _StandScreenState extends MapConsumer<StandScreen, StandCreateModel, Stand
       onFeatureClick: _onFeatureClick,
       onNoFeatureClick: null,
       showBottomDetailSheet: showDetailBottomSheet,
-      showMapInfoAfterCameraMove: null,
+      showMapInfoAfterCameraMove: showMapInfoAfterCameraMove,
       addMapLayersForContext: (_) async {},
     );
   }

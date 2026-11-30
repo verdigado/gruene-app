@@ -12,10 +12,13 @@ mixin MapContainerPollingStationMixin {
     MapLibreMapController? Function() getMapController,
   ) async {
     var pollingStationFeature = turf.Feature.fromJson(feature as Map<String, dynamic>);
-    _setFocusToPollingStation(pollingStationFeature.toJson(), setFocusMode, getMapController);
-    var pollingStationDetail = _getPollingStationDetailWidget(pollingStationFeature, getContext());
-    await showBottomDetailSheet<bool>(pollingStationDetail);
-    await _unsetFocusToPollingStation(setFocusMode, getMapController);
+    try {
+      _setFocusToPollingStation(pollingStationFeature.toJson(), setFocusMode, getMapController);
+      var pollingStationDetail = _getPollingStationDetailWidget(pollingStationFeature, getContext());
+      await showBottomDetailSheet<bool>(pollingStationDetail);
+    } finally {
+      await _unsetFocusToPollingStation(setFocusMode, getMapController);
+    }
   }
 
   Future<void> _setFocusToPollingStation(

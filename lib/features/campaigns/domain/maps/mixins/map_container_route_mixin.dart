@@ -11,10 +11,14 @@ mixin MapContainerRouteMixin {
     MapController Function() getMapController,
   ) async {
     var routeFeature = turf.Feature.fromJson(feature as Map<String, dynamic>);
-    await _setFocusToRoute(routeFeature.toJson(), setFocusMode, getMapLibreMapController);
-    var routeDetail = await _getRouteDetailWidget(routeFeature, getMapController());
-    await showBottomDetailSheet<bool>(routeDetail);
-    await _unsetFocusToRoute(setFocusMode, getMapLibreMapController);
+    try {
+      await _setFocusToRoute(routeFeature.toJson(), setFocusMode, getMapLibreMapController);
+      var routeDetail = await _getRouteDetailWidget(routeFeature, getMapController());
+      await showBottomDetailSheet<bool>(routeDetail);
+    } finally {
+      // also when loading the route fails, otherwise the add_marker stays hidden
+      await _unsetFocusToRoute(setFocusMode, getMapLibreMapController);
+    }
   }
 
   Future<void> _setFocusToRoute(

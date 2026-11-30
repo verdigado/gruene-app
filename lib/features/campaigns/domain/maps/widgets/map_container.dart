@@ -241,7 +241,11 @@ class _MapContainerState extends State<MapContainer>
     debugPrint('Bounding Box: SW-${visRegion!.southwest} NE-${visRegion.northeast}');
     debugPrint('Zoom level: $currentZoomLevel');
 
-    _showAddMarker = currentZoomLevel > minimumMarkerZoomLevel;
+    // rebuild here, as not every map screen triggers a rebuild after the camera moved (e.g. the stand map)
+    final showAddMarker = currentZoomLevel > minimumMarkerZoomLevel;
+    if (mounted && showAddMarker != _showAddMarker) {
+      setState(() => _showAddMarker = showAddMarker);
+    }
 
     var currentCampaignId = getCurrentCampaignId();
     if (currentCampaignId != null) {
@@ -422,6 +426,7 @@ class _MapContainerState extends State<MapContainer>
   }
 
   void _setFocusMode(bool state) {
+    if (!mounted) return;
     // removes the add_marker
     setState(() {
       _isInFocusMode = state;
@@ -626,6 +631,7 @@ class _MapContainerState extends State<MapContainer>
 
   @override
   Future<void> unsetFocusToMarkerItem() async {
+    if (!mounted) return;
     setState(() {
       _isInFocusMode = false;
     });
