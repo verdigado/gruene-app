@@ -13,6 +13,7 @@ import 'package:gruene_app/app/utils/app_settings.dart';
 import 'package:gruene_app/app/widgets/text_input_field.dart';
 import 'package:gruene_app/features/campaigns/domain/actions/shared/widgets/photo_carousel.dart';
 import 'package:gruene_app/features/campaigns/domain/actions/stands/screens/stand_add_screen.dart';
+import 'package:gruene_app/features/campaigns/domain/shared/widgets/content_page.dart';
 import 'package:gruene_app/features/campaigns/domain/shared/widgets/multiline_text_input_field.dart';
 import 'package:gruene_app/swagger_generated_code/gruene_api.swagger.dart' hide Image;
 import 'package:intl/date_symbol_data_local.dart';
@@ -55,13 +56,17 @@ void main() {
     WidgetTester tester, {
     AddressModel? address,
     double textScale = 1,
+    double keyboardHeight = 0,
   }) async {
     StandCreateModel? result;
     var closed = false;
     await tester.pumpWidget(
       MaterialApp(
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
+          data: MediaQuery.of(context).copyWith(
+            textScaler: TextScaler.linear(textScale),
+            viewInsets: EdgeInsets.only(bottom: keyboardHeight),
+          ),
           child: child!,
         ),
         home: Builder(
@@ -69,18 +74,16 @@ void main() {
             onPressed: () async {
               result = await Navigator.of(context).push(
                 MaterialPageRoute<StandCreateModel>(
-                  builder: (_) => Scaffold(
-                    backgroundColor: Theme.of(context).colorScheme.secondary,
-                    // as ContentPage with withScroll: false (MapConsumer.addPOIClicked with scrollAddScreen: false)
-                    body: Padding(
-                      padding: const EdgeInsets.only(bottom: 50),
-                      child: StandAddScreen(
-                        location: LatLng(52.52, 13.405),
-                        address:
-                            address ??
-                            AddressModel(street: 'Marktplatz', houseNumber: '1', zipCode: '12459', city: 'Berlin'),
-                        now: _now,
-                      ),
+                  // as MapConsumer.addPOIClicked with scrollAddScreen: false
+                  builder: (_) => ContentPage(
+                    title: 'Stand',
+                    withScroll: false,
+                    child: StandAddScreen(
+                      location: LatLng(52.52, 13.405),
+                      address:
+                          address ??
+                          AddressModel(street: 'Marktplatz', houseNumber: '1', zipCode: '12459', city: 'Berlin'),
+                      now: _now,
                     ),
                   ),
                 ),
@@ -185,6 +188,24 @@ void main() {
     expect(tester.getTopLeft(find.text('Wahlkampfstand eintragen')).dy, titleTop);
     expect(tester.getTopLeft(find.text('Speichern')).dy, saveTop);
     expect(tester.getTopLeft(find.text('Name')).dy, lessThan(nameTop));
+  });
+
+  testWidgets('the buttons keep only their own padding above an open keyboard', (tester) async {
+    const keyboardHeight = 300.0;
+    await openAddScreen(tester, keyboardHeight: keyboardHeight);
+    final screenHeight = tester.view.physicalSize.height / tester.view.devicePixelRatio;
+
+    expect(
+      tester.getBottomLeft(find.widgetWithText(ElevatedButton, 'Speichern')).dy,
+      screenHeight - keyboardHeight - 24,
+    );
+  });
+
+  testWidgets('without a keyboard, the buttons keep the bottom padding of the page', (tester) async {
+    await openAddScreen(tester);
+    final screenHeight = tester.view.physicalSize.height / tester.view.devicePixelRatio;
+
+    expect(tester.getBottomLeft(find.widgetWithText(ElevatedButton, 'Speichern')).dy, screenHeight - 50 - 24);
   });
 
   testWidgets('without photos, the form shows the logo and the camera button', (tester) async {
