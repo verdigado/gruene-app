@@ -11,10 +11,14 @@ mixin MapContainerActionAreaMixin {
     MapController Function() getMapController,
   ) async {
     var actionAreaFeature = turf.Feature.fromJson(feature as Map<String, dynamic>);
-    await _setFocusToActionArea(actionAreaFeature.toJson(), setFocusMode, getMapLibreMapController);
-    var actionAreaDetail = await _getActionAreaDetailWidget(actionAreaFeature, getMapController());
-    await showBottomDetailSheet<bool>(actionAreaDetail);
-    await _unsetFocusToActionArea(setFocusMode, getMapLibreMapController);
+    try {
+      await _setFocusToActionArea(actionAreaFeature.toJson(), setFocusMode, getMapLibreMapController);
+      var actionAreaDetail = await _getActionAreaDetailWidget(actionAreaFeature, getMapController());
+      await showBottomDetailSheet<bool>(actionAreaDetail);
+    } finally {
+      // also when loading the action area fails, otherwise the add_marker stays hidden
+      await _unsetFocusToActionArea(setFocusMode, getMapLibreMapController);
+    }
   }
 
   Future<void> _setFocusToActionArea(
