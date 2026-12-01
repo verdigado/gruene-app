@@ -15,10 +15,12 @@ mixin MapContainerExperienceAreaMixin {
     // set data for '_selected layer'
     // var collection = turf.FeatureCollection(features: [experienceAreaFeature]);
     // await _controller!.setGeoJsonSource(CampaignConstants.experienceAreaSelectedSourceName, collection.toJson());
-    await _setFocusToExperienceArea(feature, setFocusMode, getMapController);
-
-    await showBottomDetailSheet<bool>(experienceAreaDetail);
-    await _unsetFocusToExperienceArea(feature, setFocusMode, getMapController);
+    try {
+      await _setFocusToExperienceArea(feature, setFocusMode, getMapController);
+      await showBottomDetailSheet<bool>(experienceAreaDetail);
+    } finally {
+      await _unsetFocusToExperienceArea(feature, setFocusMode, getMapController);
+    }
   }
 
   Future<void> _setFocusToExperienceArea(

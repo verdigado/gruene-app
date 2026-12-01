@@ -189,15 +189,20 @@ abstract class MapConsumer<T extends StatefulWidget, PoiCreateType, PoiDetailTyp
     U poi = await getPoi();
     final poiDetailWidget = getPoiDetail(poi);
     if (useBottomSheet) {
-      await mapController.setFocusToMarkerItem(feature);
-      var result = await showDetailBottomSheet<ModalDetailResult>(
-        poiDetailWidget,
-        maxHeightFactor: bottomSheetMaxHeightFactor,
-      );
-      if (result != null && result == ModalDetailResult.edit) {
+      ModalDetailResult? result;
+      try {
+        await mapController.setFocusToMarkerItem(feature);
+        result = await showDetailBottomSheet<ModalDetailResult>(
+          poiDetailWidget,
+          maxHeightFactor: bottomSheetMaxHeightFactor,
+        );
+      } finally {
+        // also when focusing fails, otherwise the add_marker stays hidden
+        await mapController.unsetFocusToMarkerItem();
+      }
+      if (result == ModalDetailResult.edit) {
         _editPoi(() => getPoiEdit(poi));
       }
-      await mapController.unsetFocusToMarkerItem();
     } else {
       var popupWidget = desiredSize == null
           ? poiDetailWidget
