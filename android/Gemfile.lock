@@ -168,7 +168,7 @@ GEM
       rdoc (>= 4.0.0)
       reline (>= 0.4.2)
     jmespath (1.6.2)
-    json (2.19.4)
+    json (2.19.9)
     jwt (2.10.3)
       base64
     logger (1.7.0)
