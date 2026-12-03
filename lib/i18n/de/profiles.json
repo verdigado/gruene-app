@@ -4,6 +4,7 @@
   "search": "Mitgliedersuche",
   "searchHint": "Du findest nur Profile, die für Dich sichtbar sind",
   "noResults": "Keine Mitglieder gefunden",
+  "profileNotFound": "Das Profil wurde nicht gefunden oder ist für Dich nicht sichtbar.",
   "moreMembers": "Weitere Mitglieder finden",
   "profileImage": {
     "edit": "Profilbild bearbeiten",

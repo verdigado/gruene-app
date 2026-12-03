@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:gruene_app/app/constants/constants.dart';
 import 'package:gruene_app/app/screens/future_loading_screen.dart';
 import 'package:gruene_app/app/services/api/profile_api_service.dart';
+import 'package:gruene_app/app/utils/loading_exception.dart';
 import 'package:gruene_app/app/widgets/app_bar.dart';
 import 'package:gruene_app/features/profiles/widgets/profile_details.dart';
 import 'package:gruene_app/features/profiles/widgets/profile_header.dart';
@@ -17,10 +18,16 @@ class ProfileDetailScreen extends StatelessWidget {
   const ProfileDetailScreen({super.key, this.profileId, this.userId})
     : assert(profileId != null || userId != null, 'Either profileId or userId must be provided');
 
-  Future<PublicProfile> _loadProfile() {
+  Future<PublicProfile> _loadProfile() async {
     final profileService = GetIt.I<ProfileApiService>();
     final profileId = this.profileId;
-    return profileId != null ? profileService.getProfile(profileId) : profileService.getProfileByUserId(userId!);
+    final profile = profileId != null
+        ? await profileService.getProfile(profileId)
+        : await profileService.getProfileByUserId(userId!);
+    if (profile == null) {
+      throw LoadingException(message: t.profiles.profileNotFound, close: true);
+    }
+    return profile;
   }
 
   @override

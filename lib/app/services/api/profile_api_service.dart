@@ -11,9 +11,9 @@ class ProfileApiService extends BaseApiService {
   Future<PublicProfile> getProfile(String profileId) async =>
       send(request: (api) => api.v1ProfilesProfileIdGet(profileId: profileId));
 
-  Future<PublicProfile> getProfileByUserId(String userId) async => send(
+  Future<PublicProfile?> getProfileByUserId(String userId) async => send(
     request: (api) => api.v1ProfilesGet(userIds: [userId], limit: 1),
-    map: (data) => data.data.first,
+    map: (data) => data.data.firstOrNull,
   );
 
   Future<List<PublicProfile>> getProfiles({
