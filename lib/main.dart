@@ -26,6 +26,7 @@ import 'package:gruene_app/app/services/services.dart';
 import 'package:gruene_app/app/theme/theme.dart';
 import 'package:gruene_app/app/utils/app_settings.dart';
 import 'package:gruene_app/app/utils/file_cache_manager.dart';
+import 'package:gruene_app/app/utils/loading_overlay.dart';
 import 'package:gruene_app/app/utils/profile_feature_checker.dart';
 import 'package:gruene_app/app/utils/visual_identifier_helper.dart';
 import 'package:gruene_app/app/widgets/clean_layout.dart';
@@ -86,6 +87,7 @@ Future<void> main() async {
   GetIt.I.registerSingleton<GrueneApi>(await createGrueneApiClient());
   GetIt.I.registerSingleton<ProfileFeatureChecker>(ProfileFeatureChecker());
   GetIt.I.registerSingleton<ProfileNavigator>(ProfileNavigator());
+  GetIt.I.registerSingleton<LoadingOverlay>(LoadingOverlay());
   GetIt.I.registerFactory<NominatimService>(() => NominatimService(countryCode: t.common.map.searchLanguage));
   GetIt.I.registerSingleton<CampaignActionCache>(CampaignActionCache());
   GetIt.I.registerSingleton<OpenInvitationCampaignValueStore>(OpenInvitationCampaignValueStore());
