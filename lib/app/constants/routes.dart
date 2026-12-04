@@ -118,14 +118,6 @@ class Routes {
       child: ProfileDetailScreen(profileId: state.pathParameters['profileId']!),
     ),
   );
-  static GoRoute userProfileDetail = GoRoute(
-    path: RouteLocations.getRoute([RouteLocations.userProfile, ':userId']),
-    pageBuilder: (context, state) => buildPageWithoutAnimation(
-      context: context,
-      state: state,
-      child: ProfileDetailScreen(userId: state.pathParameters['userId']!),
-    ),
-  );
   static GoRoute profileSearch = GoRoute(
     path: RouteLocations.profileSearch,
     pageBuilder: (context, state) => buildPageWithoutAnimation(

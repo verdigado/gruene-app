@@ -19,7 +19,6 @@ GoRouter createAppRouter(GlobalKey<NavigatorState> navigatorKey) {
       Routes.mfaLogin,
       Routes.settings,
       Routes.challengeDetail,
-      Routes.userProfileDetail,
       StatefulShellRoute.indexedStack(
         builder: (context, _, navigationShell) {
           final theme = Theme.of(context);

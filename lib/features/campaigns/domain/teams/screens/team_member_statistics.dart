@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
-import 'package:go_router/go_router.dart';
-import 'package:gruene_app/app/constants/route_locations.dart';
 import 'package:gruene_app/app/services/api/team_api_service.dart';
 import 'package:gruene_app/app/theme/theme.dart';
 import 'package:gruene_app/app/utils/app_settings.dart';
@@ -11,6 +9,7 @@ import 'package:gruene_app/app/widgets/icon.dart';
 import 'package:gruene_app/app/widgets/number_badge.dart';
 import 'package:gruene_app/app/widgets/pressable_opacity.dart';
 import 'package:gruene_app/features/campaigns/domain/shared/widgets/statistics_context_switcher.dart';
+import 'package:gruene_app/features/profiles/utils/profile_navigator.dart';
 import 'package:gruene_app/i18n/translations.g.dart';
 import 'package:gruene_app/swagger_generated_code/gruene_api.swagger.dart';
 import 'package:intl/intl.dart';
@@ -258,7 +257,7 @@ class _TeamMemberStatisticsState extends State<TeamMemberStatistics> {
     final userId = item.userId;
     if (userId != null) {
       memberItemWidget = PressableOpacity(
-        onTap: () => context.push(RouteLocations.getRoute([RouteLocations.userProfile, userId])),
+        onTap: () => GetIt.I<ProfileNavigator>().openByUserId(context, userId),
         child: memberItemWidget,
       );
     }

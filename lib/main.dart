@@ -39,6 +39,7 @@ import 'package:gruene_app/features/events/bloc/events_bloc.dart';
 import 'package:gruene_app/features/mfa/bloc/mfa_bloc.dart';
 import 'package:gruene_app/features/mfa/bloc/mfa_event.dart';
 import 'package:gruene_app/features/news/bloc/bookmark_cubit.dart';
+import 'package:gruene_app/features/profiles/utils/profile_navigator.dart';
 import 'package:gruene_app/features/settings/bloc/push_notification/push_notification_settings_bloc.dart';
 import 'package:gruene_app/features/settings/bloc/push_notification/push_notification_settings_event.dart';
 import 'package:gruene_app/i18n/translations.g.dart';
@@ -84,6 +85,7 @@ Future<void> main() async {
   // Therefore this should be last
   GetIt.I.registerSingleton<GrueneApi>(await createGrueneApiClient());
   GetIt.I.registerSingleton<ProfileFeatureChecker>(ProfileFeatureChecker());
+  GetIt.I.registerSingleton<ProfileNavigator>(ProfileNavigator());
   GetIt.I.registerFactory<NominatimService>(() => NominatimService(countryCode: t.common.map.searchLanguage));
   GetIt.I.registerSingleton<CampaignActionCache>(CampaignActionCache());
   GetIt.I.registerSingleton<OpenInvitationCampaignValueStore>(OpenInvitationCampaignValueStore());
