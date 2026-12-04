@@ -7,7 +7,9 @@ import 'package:gruene_app/app/utils/campaign.dart';
 import 'package:gruene_app/app/utils/extensions.dart';
 import 'package:gruene_app/app/widgets/icon.dart';
 import 'package:gruene_app/app/widgets/number_badge.dart';
+import 'package:gruene_app/app/widgets/pressable_opacity.dart';
 import 'package:gruene_app/features/campaigns/domain/shared/widgets/statistics_context_switcher.dart';
+import 'package:gruene_app/features/profiles/utils/profile_navigator.dart';
 import 'package:gruene_app/i18n/translations.g.dart';
 import 'package:gruene_app/swagger_generated_code/gruene_api.swagger.dart';
 import 'package:intl/intl.dart';
@@ -250,6 +252,13 @@ class _TeamMemberStatisticsState extends State<TeamMemberStatistics> {
           memberItemWidget,
           Positioned.fill(child: Container(color: ThemeColors.disabledShadow.withAlpha(170))),
         ],
+      );
+    }
+    final userId = item.userId;
+    if (userId != null) {
+      memberItemWidget = PressableOpacity(
+        onTap: () => GetIt.I<ProfileNavigator>().openByUserId(context, userId),
+        child: memberItemWidget,
       );
     }
     return memberItemWidget;
