@@ -14,10 +14,12 @@ import 'package:gruene_app/app/utils/extensions.dart';
 import 'package:gruene_app/app/utils/utils.dart';
 import 'package:gruene_app/app/widgets/app_bar.dart';
 import 'package:gruene_app/app/widgets/number_badge.dart';
+import 'package:gruene_app/app/widgets/pressable_opacity.dart';
 import 'package:gruene_app/features/campaigns/domain/challenges/widgets/challenge_badge.dart';
 import 'package:gruene_app/features/campaigns/domain/challenges/widgets/challenge_time_indicator.dart';
 import 'package:gruene_app/features/campaigns/domain/maps/widgets/progress_with_label.dart';
 import 'package:gruene_app/features/campaigns/helper/challenge_helper.dart';
+import 'package:gruene_app/features/profiles/utils/profile_navigator.dart';
 import 'package:gruene_app/i18n/translations.g.dart';
 import 'package:gruene_app/swagger_generated_code/gruene_api.swagger.dart';
 
@@ -475,6 +477,14 @@ class _ChallengeDetailScreenState extends State<ChallengeDetailScreen> {
         ],
       ),
     );
+
+    final userId = item.userId;
+    if (userId != null) {
+      memberItemWidget = PressableOpacity(
+        onTap: () => GetIt.I<ProfileNavigator>().openByUserId(context, userId),
+        child: memberItemWidget,
+      );
+    }
 
     return memberItemWidget;
   }
