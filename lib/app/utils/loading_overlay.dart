@@ -4,8 +4,11 @@ import 'package:gruene_app/app/utils/error.dart';
 import 'package:gruene_app/app/utils/show_snack_bar.dart';
 
 OverlayEntry? _overlay;
+int _overlayCount = 0;
 
 void showLoadingOverlay(BuildContext context) {
+  _overlayCount++;
+  if (_overlay != null) return;
   _overlay = OverlayEntry(
     builder: (_) => Stack(
       children: [
@@ -18,6 +21,8 @@ void showLoadingOverlay(BuildContext context) {
 }
 
 void hideLoadingOverlay() {
+  if (_overlayCount > 0) _overlayCount--;
+  if (_overlayCount > 0) return;
   _overlay?.remove();
   _overlay = null;
 }
