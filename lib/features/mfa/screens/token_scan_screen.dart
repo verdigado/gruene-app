@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:gruene_app/app/constants/routes.dart';
-import 'package:gruene_app/app/utils/utils.dart';
 import 'package:gruene_app/app/widgets/app_bar.dart';
 import 'package:gruene_app/app/widgets/expanding_scroll_view.dart';
 import 'package:gruene_app/features/mfa/util/setup_mfa.dart';
@@ -19,12 +17,12 @@ class TokenScanScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: MainAppBar(title: t.mfa.tokenScan.title),
+      appBar: MainAppBar(title: t.mfa.title),
       body: ExpandingScrollView(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 32,
         children: [
-          Text(t.mfa.tokenScan.intro, textAlign: TextAlign.center, style: theme.textTheme.titleMedium),
+          Text(t.mfa.setup.scan, textAlign: TextAlign.center, style: theme.textTheme.titleMedium),
           Center(
             child: Container(
               width: double.infinity,
@@ -48,14 +46,6 @@ class TokenScanScreen extends StatelessWidget {
                   onDetect: (barcode) => onDetect(barcode, context),
                 ),
               ),
-            ),
-          ),
-          Spacer(),
-          TextButton(
-            onPressed: () => context.pushNested(Routes.mfaTokenInput.path),
-            child: Text(
-              t.mfa.tokenScan.doManual,
-              style: theme.textTheme.bodyMedium?.apply(decoration: TextDecoration.underline),
             ),
           ),
         ],
