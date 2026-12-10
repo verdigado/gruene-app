@@ -9,6 +9,7 @@ import 'package:gruene_app/app/auth/bloc/auth_bloc.dart';
 import 'package:gruene_app/app/constants/routes.dart';
 import 'package:gruene_app/app/utils/profile_feature_checker.dart';
 import 'package:gruene_app/app/widgets/bottom_navigation.dart';
+import 'package:gruene_app/features/mfa/util/mfa_setup_link.dart';
 
 GoRouter createAppRouter(GlobalKey<NavigatorState> navigatorKey) {
   return GoRouter(
@@ -50,6 +51,13 @@ GoRouter createAppRouter(GlobalKey<NavigatorState> navigatorKey) {
       final authBloc = context.read<AuthBloc>();
       final isLoggedIn = authBloc.state is Authenticated;
       final isLoggedOut = authBloc.state is Unauthenticated;
+
+      if (isMfaSetupLink(state.uri)) {
+        WidgetsBinding.instance
+          ..addPostFrameCallback((_) => openMfaSetupLink(navigatorKey, state.uri))
+          ..ensureVisualUpdate();
+        return mfaSetupRoute(isLoggedIn: isLoggedIn);
+      }
 
       if (isLoggedOut && !isMfaOpen) {
         return Routes.login.path;
