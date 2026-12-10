@@ -30,19 +30,15 @@ class _TokenInputScreenState extends State<TokenInputScreen> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: MainAppBar(title: t.mfa.tokenInput.title),
+      appBar: MainAppBar(title: t.mfa.title),
       body: ExpandingScrollView(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 32,
         children: [
-          Text(t.mfa.tokenInput.intro, textAlign: TextAlign.center, style: theme.textTheme.titleMedium),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 8,
-            children: [
-              Text(t.mfa.tokenInput.token, style: theme.textTheme.bodyMedium),
-              TextField(controller: urlInput),
-            ],
+          Text(t.mfa.setup.manual, textAlign: TextAlign.center, style: theme.textTheme.titleMedium),
+          TextField(
+            controller: urlInput,
+            decoration: InputDecoration(labelText: t.mfa.setup.token),
           ),
           FilledButton(
             onPressed: () => onSubmit(context),
