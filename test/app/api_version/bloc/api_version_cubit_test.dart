@@ -1,28 +1,33 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:gruene_app/app/api_version/api_version.dart';
-import 'package:gruene_app/app/api_version/api_version_cubit.dart';
+import 'package:gruene_app/app/api_version/bloc/api_version_cubit.dart';
 import 'package:gruene_app/app/services/api/version_api_service.dart';
 import 'package:mocktail/mocktail.dart';
 
-class _MockApiInfoApiService extends Mock implements VersionApiService {}
+class _MockVersionApiService extends Mock implements VersionApiService {}
 
 void main() {
   final builtWith = appBuildApiVersion;
-  late _MockApiInfoApiService apiInfoService;
+  late _MockVersionApiService versionApiService;
 
   setUp(() {
-    apiInfoService = _MockApiInfoApiService();
-    GetIt.I.registerSingleton<VersionApiService>(apiInfoService);
+    versionApiService = _MockVersionApiService();
+    GetIt.I.registerSingleton<VersionApiService>(versionApiService);
   });
 
   tearDown(() => GetIt.I.reset());
 
-  Future<ApiVersionStatus> check(String liveVersion) async {
-    when(() => apiInfoService.getVersion()).thenAnswer((_) async => liveVersion);
-    final cubit = ApiVersionCubit();
-    await cubit.check();
-    return cubit.state;
+  /// Runs a check on [cubit] (a new one by default) while the live API returns [liveVersion], or fails if it is null.
+  Future<ApiVersionStatus> check(String? liveVersion, {ApiVersionCubit? cubit}) async {
+    if (liveVersion == null) {
+      when(() => versionApiService.getVersion()).thenThrow(Exception('offline'));
+    } else {
+      when(() => versionApiService.getVersion()).thenAnswer((_) async => liveVersion);
+    }
+    final checkedCubit = cubit ?? ApiVersionCubit();
+    await checkedCubit.check();
+    return checkedCubit.state;
   }
 
   test('is supported if the live API is compatible', () async {
@@ -37,20 +42,12 @@ void main() {
 
   test('stays supported if the live version is unknown', () async {
     expect(await check('unknown'), ApiVersionStatus.supported);
-
-    when(() => apiInfoService.getVersion()).thenThrow(Exception('offline'));
-    final cubit = ApiVersionCubit();
-    await cubit.check();
-    expect(cubit.state, ApiVersionStatus.supported);
+    expect(await check(null), ApiVersionStatus.supported);
   });
 
   test('stays unsupported if a later check fails', () async {
-    when(() => apiInfoService.getVersion()).thenAnswer((_) async => '${builtWith.nextBreaking}');
     final cubit = ApiVersionCubit();
-    await cubit.check();
-
-    when(() => apiInfoService.getVersion()).thenThrow(Exception('offline'));
-    await cubit.check();
-    expect(cubit.state, ApiVersionStatus.unsupported);
+    expect(await check('${builtWith.nextBreaking}', cubit: cubit), ApiVersionStatus.unsupported);
+    expect(await check(null, cubit: cubit), ApiVersionStatus.unsupported);
   });
 }
