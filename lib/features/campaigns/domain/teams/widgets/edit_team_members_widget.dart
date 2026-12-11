@@ -4,6 +4,7 @@ import 'package:gruene_app/app/services/api/team_api_service.dart';
 import 'package:gruene_app/app/theme/theme.dart';
 import 'package:gruene_app/app/utils/extensions.dart';
 import 'package:gruene_app/app/widgets/icon.dart';
+import 'package:gruene_app/features/campaigns/domain/shared/mixins.dart';
 import 'package:gruene_app/features/campaigns/domain/shared/widgets/close_save_widget.dart';
 import 'package:gruene_app/features/campaigns/helper/profile_search_helper.dart';
 import 'package:gruene_app/features/campaigns/helper/search_action_state.dart';
@@ -20,7 +21,7 @@ class EditTeamMembersWidget extends StatefulWidget {
   State<EditTeamMembersWidget> createState() => _EditTeamMembersWidgetState();
 }
 
-class _EditTeamMembersWidgetState extends State<EditTeamMembersWidget> {
+class _EditTeamMembersWidgetState extends State<EditTeamMembersWidget> with ConfirmDelete {
   late List<TeamMembership> _activeMemberships;
 
   @override
@@ -80,11 +81,13 @@ class _EditTeamMembersWidgetState extends State<EditTeamMembersWidget> {
     if (teamMembership.userId != widget.currentUser.userId) {
       if (teamMembership.status == TeamMembershipStatus.accepted) {
         if (teamMembership.type == TeamMembershipType.member) {
-          actions.add(_getActionLink(t.campaigns.team.appointAsTeamLead, () => _appointAsTeamLead(teamMembership)));
+          actions.add(
+            _getActionLink(t.campaigns.team.appointAsTeamLead, () => _confirmAppointAsTeamLead(teamMembership)),
+          );
         }
-        actions.add(_getActionLink(t.common.actions.remove, () => _removeFromTeam(teamMembership)));
+        actions.add(_getActionLink(t.common.actions.remove, () => _confirmRemoveFromTeam(teamMembership)));
       } else if (teamMembership.status == TeamMembershipStatus.pending) {
-        actions.add(_getActionLink(t.campaigns.team.cancelInvitation, () => _removeFromTeam(teamMembership)));
+        actions.add(_getActionLink(t.campaigns.team.cancelInvitation, () => _confirmCancelInvitation(teamMembership)));
       }
     }
     // Insert in between each action some spacing
@@ -138,6 +141,42 @@ class _EditTeamMembersWidgetState extends State<EditTeamMembersWidget> {
         text,
         style: theme.textTheme.labelSmall?.apply(color: ThemeColors.textDark, decoration: TextDecoration.underline),
       ),
+    );
+  }
+
+  void _confirmAppointAsTeamLead(TeamMembership teamMembership) {
+    confirmDelete(
+      context,
+      onDeletePressed: () => _appointAsTeamLead(teamMembership),
+      title: t.campaigns.team.appointAsTeamLead,
+      confirmationDialogText: t.campaigns.team.editMembers.appointAsTeamLead.confirmation(
+        name: teamMembership.userName.safe(),
+      ),
+      actionTitle: t.common.actions.confirm,
+    );
+  }
+
+  void _confirmRemoveFromTeam(TeamMembership teamMembership) {
+    confirmDelete(
+      context,
+      onDeletePressed: () => _removeFromTeam(teamMembership),
+      title: t.campaigns.team.editMembers.removeMember.title,
+      confirmationDialogText: t.campaigns.team.editMembers.removeMember.confirmation(
+        name: teamMembership.userName.safe(),
+      ),
+      actionTitle: t.common.actions.remove,
+    );
+  }
+
+  void _confirmCancelInvitation(TeamMembership teamMembership) {
+    confirmDelete(
+      context,
+      onDeletePressed: () => _removeFromTeam(teamMembership),
+      title: t.campaigns.team.cancelInvitation,
+      confirmationDialogText: t.campaigns.team.editMembers.cancelInvitation.confirmation(
+        name: teamMembership.userName.safe(),
+      ),
+      actionTitle: t.common.actions.confirm,
     );
   }
 

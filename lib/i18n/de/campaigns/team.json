@@ -27,7 +27,17 @@
   },
   "editMembers": {
     "title": "Teammitglieder bearbeiten",
-    "action": "Teammitglieder bearbeiten"
+    "action": "Teammitglieder bearbeiten",
+    "removeMember": {
+      "title": "Teammitglied entfernen",
+      "confirmation": "Möchtest Du ${name} wirklich aus dem Team entfernen?"
+    },
+    "cancelInvitation": {
+      "confirmation": "Möchtest Du die Einladung an ${name} wirklich zurückziehen?"
+    },
+    "appointAsTeamLead": {
+      "confirmation": "Möchtest Du ${name} wirklich zum Team-Lead ernennen?"
+    }
   },
   "leave": {
     "action": "Team verlassen",
