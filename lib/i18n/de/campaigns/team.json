@@ -28,6 +28,7 @@
   "editMembers": {
     "title": "Teammitglieder bearbeiten",
     "action": "Teammitglieder bearbeiten",
+    "updateFailed": "Die Änderung konnte nicht gespeichert werden. Bitte versuche es erneut.",
     "removeMember": {
       "title": "Teammitglied entfernen",
       "confirmation": "Möchtest Du ${name} wirklich aus dem Team entfernen?"

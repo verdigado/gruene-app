@@ -3,6 +3,8 @@ import 'package:get_it/get_it.dart';
 import 'package:gruene_app/app/services/api/team_api_service.dart';
 import 'package:gruene_app/app/theme/theme.dart';
 import 'package:gruene_app/app/utils/extensions.dart';
+import 'package:gruene_app/app/utils/logger.dart';
+import 'package:gruene_app/app/utils/show_snack_bar.dart';
 import 'package:gruene_app/app/widgets/icon.dart';
 import 'package:gruene_app/features/campaigns/domain/shared/mixins.dart';
 import 'package:gruene_app/features/campaigns/domain/shared/widgets/close_save_widget.dart';
@@ -180,40 +182,46 @@ class _EditTeamMembersWidgetState extends State<EditTeamMembersWidget> with Conf
     );
   }
 
-  Future<void> _appointAsTeamLead(TeamMembership teamMembership) async {
-    var teamsService = GetIt.I<TeamApiService>();
-    var updatedTeam = await teamsService.updateTeamMembership(
+  Future<void> _appointAsTeamLead(TeamMembership teamMembership) => _updateMemberships(
+    (teamsService) => teamsService.updateTeamMembership(
       teamId: widget.team.id,
       userId: teamMembership.userId,
       membershipType: TeamMembershipType.lead,
-    );
+    ),
+  );
 
-    setState(() {
-      _activeMemberships = _getActiveMemberships(updatedTeam.memberships);
-    });
-  }
-
-  Future<void> _removeFromTeam(TeamMembership teamMembership) async {
-    var teamsService = GetIt.I<TeamApiService>();
-    var updatedTeam = await teamsService.removeTeamMembership(teamId: widget.team.id, userId: teamMembership.userId);
-
-    setState(() {
-      _activeMemberships = _getActiveMemberships(updatedTeam.memberships);
-    });
-  }
+  Future<void> _removeFromTeam(TeamMembership teamMembership) => _updateMemberships(
+    (teamsService) => teamsService.removeTeamMembership(teamId: widget.team.id, userId: teamMembership.userId),
+  );
 
   Future<void> _addNewTeamMember() async {
     final newTeamMember = await ProfileSearchHelper.searchProfile(context, _getActionStateAndText);
 
     if (newTeamMember != null) {
       if (!_activeMemberships.map((m) => m.userId).contains(newTeamMember.userId)) {
-        var teamService = GetIt.I<TeamApiService>();
-        var newTeam = await teamService.addTeamMembership(teamId: widget.team.id, userId: newTeamMember.userId);
-        setState(() {
-          _activeMemberships = _getActiveMemberships(newTeam.memberships);
-        });
+        await _updateMemberships(
+          (teamsService) => teamsService.addTeamMembership(teamId: widget.team.id, userId: newTeamMember.userId),
+        );
       }
     }
+  }
+
+  /// Sends a membership change and shows the team as the API returns it.
+  /// A failed request leaves the list unchanged and tells the user; the sheet may have been closed meanwhile.
+  Future<void> _updateMemberships(Future<Team> Function(TeamApiService teamsService) request) async {
+    final Team updatedTeam;
+    try {
+      updatedTeam = await request(GetIt.I<TeamApiService>());
+    } catch (e, stackTrace) {
+      logger.e('Changing the members of team ${widget.team.id} failed', error: e, stackTrace: stackTrace);
+      if (mounted) showToastError(context, t.campaigns.team.editMembers.updateFailed);
+      return;
+    }
+    if (!mounted) return;
+
+    setState(() {
+      _activeMemberships = _getActiveMemberships(updatedTeam.memberships);
+    });
   }
 
   Widget _getAddTeamMemberAction() {
