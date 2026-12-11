@@ -15,9 +15,11 @@ import 'package:gruene_app/app/services/api/stand_api_service.dart';
 import 'package:gruene_app/app/services/api/team_api_service.dart';
 import 'package:gruene_app/app/services/api/tool_api_service.dart';
 import 'package:gruene_app/app/services/api/user_api_service.dart';
+import 'package:gruene_app/app/services/api/version_api_service.dart';
 import 'package:gruene_app/app/services/api/visual_identifier_api_service.dart';
 
 void initializeApiServices() {
+  GetIt.I.registerLazySingleton(VersionApiService.new);
   GetIt.I.registerLazySingleton(DivisionApiService.new);
   GetIt.I.registerLazySingleton(ProfileApiService.new);
   GetIt.I.registerLazySingleton(EventApiService.new);
