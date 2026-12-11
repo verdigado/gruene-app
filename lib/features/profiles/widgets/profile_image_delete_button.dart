@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:gruene_app/app/services/api/profile_api_service.dart';
+import 'package:gruene_app/app/utils/loading_overlay.dart';
 import 'package:gruene_app/i18n/translations.g.dart';
 import 'package:gruene_app/swagger_generated_code/gruene_api.swagger.dart';
-import 'package:http/http.dart';
 
 class ProfileImageDeleteButton extends StatelessWidget {
   final void Function(Profile profile) update;
@@ -13,24 +13,15 @@ class ProfileImageDeleteButton extends StatelessWidget {
   const ProfileImageDeleteButton({super.key, required this.profile, required this.update, required this.setLoading});
 
   Future<void> _deleteProfileImage(BuildContext context) async {
-    final scaffoldMessenger = ScaffoldMessenger.of(context);
-
     final confirmed = await showConfirmationDialog(context);
+    if (confirmed != true || !context.mounted) return;
 
-    if (confirmed != true) return;
-
-    setLoading(true);
-
-    try {
-      final response = await GetIt.I<ProfileApiService>().deleteProfileImage(profileId: profile.id);
-      update(response);
-    } catch (error) {
-      scaffoldMessenger.showSnackBar(
-        SnackBar(content: Text(error is ClientException ? t.error.offline : t.profiles.profileImage.deleteError)),
-      );
-    }
-
-    setLoading(false);
+    await tryAndNotify(
+      function: () async => update(await GetIt.I<ProfileApiService>().deleteProfileImage(profileId: profile.id)),
+      context: context,
+      errorMessage: t.profiles.profileImage.deleteError,
+      setLoading: setLoading,
+    );
   }
 
   @override

@@ -11,6 +11,7 @@ import 'package:gruene_app/app/utils/date.dart';
 import 'package:gruene_app/app/utils/image.dart';
 import 'package:gruene_app/app/utils/loading_overlay.dart';
 import 'package:gruene_app/app/utils/show_snack_bar.dart';
+import 'package:gruene_app/app/widgets/async_action_builder.dart';
 import 'package:gruene_app/app/widgets/form_section.dart';
 import 'package:gruene_app/app/widgets/full_screen_dialog.dart';
 import 'package:gruene_app/app/widgets/selection_view.dart';
@@ -267,9 +268,8 @@ class _EventEditDialogState extends State<EventEditDialog> {
                       ),
                     ),
                     Expanded(
-                      child: FilledButton(
-                        onPressed: () async {
-                          formKey.currentState?.saveAndValidate();
+                      child: AsyncActionBuilder(
+                        action: () async {
                           if (formKey.currentState?.saveAndValidate() == true) {
                             final newEvent = await save(
                               formKey: formKey,
@@ -283,9 +283,12 @@ class _EventEditDialogState extends State<EventEditDialog> {
                             }
                           }
                         },
-                        child: Text(
-                          widget.event == null ? t.events.create : t.common.actions.save,
-                          style: theme.textTheme.titleMedium?.apply(color: theme.colorScheme.surface),
+                        builder: (context, onPressed) => FilledButton(
+                          onPressed: onPressed,
+                          child: Text(
+                            widget.event == null ? t.events.create : t.common.actions.save,
+                            style: theme.textTheme.titleMedium?.apply(color: theme.colorScheme.surface),
+                          ),
                         ),
                       ),
                     ),

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gruene_app/app/services/api/profile_api_service.dart';
+import 'package:gruene_app/app/utils/loading_overlay.dart';
 import 'package:gruene_app/features/profiles/utils/profile_navigator.dart';
 import 'package:gruene_app/i18n/translations.g.dart';
 import 'package:gruene_app/swagger_generated_code/gruene_api.swagger.dart';
@@ -35,6 +36,7 @@ void main() {
   setUp(() {
     profileApiService = _MockProfileApiService();
     GetIt.I.registerSingleton<ProfileApiService>(profileApiService);
+    GetIt.I.registerSingleton<LoadingOverlay>(LoadingOverlay());
     openedProfile = null;
   });
 
