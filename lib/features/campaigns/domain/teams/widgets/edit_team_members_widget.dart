@@ -3,7 +3,10 @@ import 'package:get_it/get_it.dart';
 import 'package:gruene_app/app/services/api/team_api_service.dart';
 import 'package:gruene_app/app/theme/theme.dart';
 import 'package:gruene_app/app/utils/extensions.dart';
+import 'package:gruene_app/app/utils/logger.dart';
+import 'package:gruene_app/app/utils/show_snack_bar.dart';
 import 'package:gruene_app/app/widgets/icon.dart';
+import 'package:gruene_app/features/campaigns/domain/shared/mixins.dart';
 import 'package:gruene_app/features/campaigns/domain/shared/widgets/close_save_widget.dart';
 import 'package:gruene_app/features/campaigns/helper/profile_search_helper.dart';
 import 'package:gruene_app/features/campaigns/helper/search_action_state.dart';
@@ -20,7 +23,7 @@ class EditTeamMembersWidget extends StatefulWidget {
   State<EditTeamMembersWidget> createState() => _EditTeamMembersWidgetState();
 }
 
-class _EditTeamMembersWidgetState extends State<EditTeamMembersWidget> {
+class _EditTeamMembersWidgetState extends State<EditTeamMembersWidget> with ConfirmDelete {
   late List<TeamMembership> _activeMemberships;
 
   @override
@@ -80,11 +83,13 @@ class _EditTeamMembersWidgetState extends State<EditTeamMembersWidget> {
     if (teamMembership.userId != widget.currentUser.userId) {
       if (teamMembership.status == TeamMembershipStatus.accepted) {
         if (teamMembership.type == TeamMembershipType.member) {
-          actions.add(_getActionLink(t.campaigns.team.appointAsTeamLead, () => _appointAsTeamLead(teamMembership)));
+          actions.add(
+            _getActionLink(t.campaigns.team.appointAsTeamLead, () => _confirmAppointAsTeamLead(teamMembership)),
+          );
         }
-        actions.add(_getActionLink(t.common.actions.remove, () => _removeFromTeam(teamMembership)));
+        actions.add(_getActionLink(t.common.actions.remove, () => _confirmRemoveFromTeam(teamMembership)));
       } else if (teamMembership.status == TeamMembershipStatus.pending) {
-        actions.add(_getActionLink(t.campaigns.team.cancelInvitation, () => _removeFromTeam(teamMembership)));
+        actions.add(_getActionLink(t.campaigns.team.cancelInvitation, () => _confirmCancelInvitation(teamMembership)));
       }
     }
     // Insert in between each action some spacing
@@ -141,40 +146,82 @@ class _EditTeamMembersWidgetState extends State<EditTeamMembersWidget> {
     );
   }
 
-  Future<void> _appointAsTeamLead(TeamMembership teamMembership) async {
-    var teamsService = GetIt.I<TeamApiService>();
-    var updatedTeam = await teamsService.updateTeamMembership(
+  void _confirmAppointAsTeamLead(TeamMembership teamMembership) {
+    confirmDelete(
+      context,
+      onDeletePressed: () => _appointAsTeamLead(teamMembership),
+      title: t.campaigns.team.appointAsTeamLead,
+      confirmationDialogText: t.campaigns.team.editMembers.appointAsTeamLead.confirmation(
+        name: teamMembership.userName.safe(),
+      ),
+      actionTitle: t.common.actions.confirm,
+    );
+  }
+
+  void _confirmRemoveFromTeam(TeamMembership teamMembership) {
+    confirmDelete(
+      context,
+      onDeletePressed: () => _removeFromTeam(teamMembership),
+      title: t.campaigns.team.editMembers.removeMember.title,
+      confirmationDialogText: t.campaigns.team.editMembers.removeMember.confirmation(
+        name: teamMembership.userName.safe(),
+      ),
+      actionTitle: t.common.actions.remove,
+    );
+  }
+
+  void _confirmCancelInvitation(TeamMembership teamMembership) {
+    confirmDelete(
+      context,
+      onDeletePressed: () => _removeFromTeam(teamMembership),
+      title: t.campaigns.team.cancelInvitation,
+      confirmationDialogText: t.campaigns.team.editMembers.cancelInvitation.confirmation(
+        name: teamMembership.userName.safe(),
+      ),
+      actionTitle: t.common.actions.confirm,
+    );
+  }
+
+  Future<void> _appointAsTeamLead(TeamMembership teamMembership) => _updateMemberships(
+    (teamsService) => teamsService.updateTeamMembership(
       teamId: widget.team.id,
       userId: teamMembership.userId,
       membershipType: TeamMembershipType.lead,
-    );
+    ),
+  );
 
-    setState(() {
-      _activeMemberships = _getActiveMemberships(updatedTeam.memberships);
-    });
-  }
-
-  Future<void> _removeFromTeam(TeamMembership teamMembership) async {
-    var teamsService = GetIt.I<TeamApiService>();
-    var updatedTeam = await teamsService.removeTeamMembership(teamId: widget.team.id, userId: teamMembership.userId);
-
-    setState(() {
-      _activeMemberships = _getActiveMemberships(updatedTeam.memberships);
-    });
-  }
+  Future<void> _removeFromTeam(TeamMembership teamMembership) => _updateMemberships(
+    (teamsService) => teamsService.removeTeamMembership(teamId: widget.team.id, userId: teamMembership.userId),
+  );
 
   Future<void> _addNewTeamMember() async {
     final newTeamMember = await ProfileSearchHelper.searchProfile(context, _getActionStateAndText);
 
     if (newTeamMember != null) {
       if (!_activeMemberships.map((m) => m.userId).contains(newTeamMember.userId)) {
-        var teamService = GetIt.I<TeamApiService>();
-        var newTeam = await teamService.addTeamMembership(teamId: widget.team.id, userId: newTeamMember.userId);
-        setState(() {
-          _activeMemberships = _getActiveMemberships(newTeam.memberships);
-        });
+        await _updateMemberships(
+          (teamsService) => teamsService.addTeamMembership(teamId: widget.team.id, userId: newTeamMember.userId),
+        );
       }
     }
+  }
+
+  /// Sends a membership change and shows the team as the API returns it.
+  /// A failed request leaves the list unchanged and tells the user; the sheet may have been closed meanwhile.
+  Future<void> _updateMemberships(Future<Team> Function(TeamApiService teamsService) request) async {
+    final Team updatedTeam;
+    try {
+      updatedTeam = await request(GetIt.I<TeamApiService>());
+    } catch (e, stackTrace) {
+      logger.e('Changing the members of team ${widget.team.id} failed', error: e, stackTrace: stackTrace);
+      if (mounted) showToastError(context, t.campaigns.team.editMembers.updateFailed);
+      return;
+    }
+    if (!mounted) return;
+
+    setState(() {
+      _activeMemberships = _getActiveMemberships(updatedTeam.memberships);
+    });
   }
 
   Widget _getAddTeamMemberAction() {
