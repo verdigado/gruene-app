@@ -269,7 +269,6 @@ class _EventEditDialogState extends State<EventEditDialog> {
                     Expanded(
                       child: FilledButton(
                         onPressed: () async {
-                          formKey.currentState?.saveAndValidate();
                           if (formKey.currentState?.saveAndValidate() == true) {
                             final newEvent = await save(
                               formKey: formKey,
