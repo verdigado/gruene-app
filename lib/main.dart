@@ -38,6 +38,7 @@ import 'package:gruene_app/features/campaigns/helper/background_timer.dart';
 import 'package:gruene_app/features/events/bloc/events_bloc.dart';
 import 'package:gruene_app/features/mfa/bloc/mfa_bloc.dart';
 import 'package:gruene_app/features/mfa/bloc/mfa_event.dart';
+import 'package:gruene_app/features/mfa/util/mfa_setup_link.dart';
 import 'package:gruene_app/features/news/bloc/bookmark_cubit.dart';
 import 'package:gruene_app/features/profiles/utils/profile_navigator.dart';
 import 'package:gruene_app/features/settings/bloc/push_notification/push_notification_settings_bloc.dart';
@@ -78,6 +79,7 @@ Future<void> main() async {
   final pushNotificationListener = PushNotificationListener(navigatorKey);
   await pushNotificationListener.initialize();
   GetIt.I.registerSingleton<PushNotificationListener>(pushNotificationListener);
+  listenForMfaSetupLinks(navigatorKey);
 
   AppSettings.register();
 

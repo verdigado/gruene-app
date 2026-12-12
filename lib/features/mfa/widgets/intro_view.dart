@@ -6,6 +6,7 @@ import 'package:gruene_app/app/theme/theme.dart';
 import 'package:gruene_app/app/utils/open_url.dart';
 import 'package:gruene_app/app/utils/utils.dart';
 import 'package:gruene_app/app/widgets/expanding_scroll_view.dart';
+import 'package:gruene_app/features/mfa/util/setup_mfa.dart';
 import 'package:gruene_app/i18n/translations.g.dart';
 
 class IntroView extends StatelessWidget {
@@ -15,12 +16,12 @@ class IntroView extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return ExpandingScrollView(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 32,
       children: [
-        Text(t.mfa.intro.title, textAlign: TextAlign.center, style: theme.textTheme.displayMedium),
+        Text(t.mfa.setup.title, textAlign: TextAlign.center, style: theme.textTheme.displayMedium),
         Text.rich(
-          t.mfa.intro.description(
-            appName: TextSpan(text: t.common.appName),
+          t.mfa.setup.text(
             openAccountSettings: (text) => TextSpan(
               text: text,
               style: theme.textTheme.bodyMedium?.copyWith(
@@ -40,11 +41,20 @@ class IntroView extends StatelessWidget {
           ),
         ),
         FilledButton(
+          onPressed: () => openMfaSetup(context),
+          style: ButtonStyle(minimumSize: WidgetStateProperty.all(Size.fromHeight(56))),
+          child: Text(t.mfa.setup.label, style: theme.textTheme.titleMedium?.apply(color: theme.colorScheme.surface)),
+        ),
+        OutlinedButton(
           onPressed: () => context.pushNested(Routes.mfaTokenScan.path),
           style: ButtonStyle(minimumSize: WidgetStateProperty.all(Size.fromHeight(56))),
+          child: Text(t.mfa.setup.scan, style: theme.textTheme.titleMedium?.apply(color: theme.colorScheme.tertiary)),
+        ),
+        TextButton(
+          onPressed: () => context.pushNested(Routes.mfaTokenInput.path),
           child: Text(
-            t.mfa.intro.startSetup,
-            style: theme.textTheme.titleMedium?.apply(color: theme.colorScheme.surface),
+            t.mfa.setup.manual,
+            style: theme.textTheme.bodyMedium?.apply(decoration: TextDecoration.underline, color: theme.primaryColor),
           ),
         ),
       ],
