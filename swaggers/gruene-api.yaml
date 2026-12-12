@@ -1,7 +1,27 @@
 openapi: 3.0.0
 paths:
+  /:
+    get:
+      description: >-
+        Lightweight alternative to fetching the whole spec, e.g. for clients
+        that check compatibility at runtime.
+      operationId: getApiInfo
+      parameters: []
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiInfoResponse'
+      summary: Get API info
+      tags:
+        - api
   /v1/users:
     get:
+      description: >-
+        For an api key with an access policy, `roleIds` defaults to the policy's
+        role ids. Role ids outside the policy are forbidden.
       operationId: findUsers
       parameters:
         - name: limit
@@ -20,11 +40,13 @@ paths:
         - name: userIds
           required: false
           in: query
-          description: Only return users with matching user id.
+          description: Only return users with matching user id, at most 200.
           schema:
+            maxItems: 200
             type: array
             items:
               type: string
+              pattern: ^\d+$
         - name: groups
           required: false
           in: query
@@ -33,6 +55,28 @@ paths:
             type: array
             items:
               type: string
+        - name: roleIds
+          required: false
+          in: query
+          description: Only return users holding any of the given roles, in any division.
+          schema:
+            type: array
+            items:
+              type: string
+              pattern: ^[1-9]\d*$
+        - name: after
+          required: false
+          in: query
+          description: >-
+            Only return users with an id greater than this one. Pass
+            `meta.cursorNext`
+
+            of the previous page to get the next one. Only allowed together with
+
+            `roleIds`.
+          schema:
+            pattern: ^\d+$
+            type: string
       responses:
         '200':
           description: ''
@@ -41,6 +85,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/FindUsersResponse'
         '401':
+          description: ''
+        '403':
           description: ''
       security:
         - bearer: []
@@ -61,6 +107,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/FindDivisionAccountsResponse'
         '401':
+          description: ''
+        '403':
           description: ''
       security:
         - bearer: []
@@ -131,6 +179,8 @@ paths:
                 $ref: '#/components/schemas/User'
         '401':
           description: ''
+        '403':
+          description: ''
         '404':
           description: ''
       security:
@@ -157,6 +207,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/UserRbacStructure'
         '401':
+          description: ''
+        '403':
           description: ''
         '404':
           description: ''
@@ -3912,6 +3964,24 @@ paths:
       summary: Find news
       tags:
         - news
+  /v1/news/counts:
+    get:
+      operationId: getNewsCounts
+      parameters: []
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NewsCounts'
+        '401':
+          description: ''
+      security:
+        - bearer: []
+      summary: Get news counts per division and category
+      tags:
+        - news
   /v1/news/{newsId}:
     get:
       operationId: getNews
@@ -4608,14 +4678,12 @@ info:
     removed.
 
     API tokens can be obtained from `technik@verdigado.com`.
-  version: 0.2.4
+  version: 0.3.3
   contact: {}
 tags: []
 servers:
   - url: https://api.gruene.de
     description: Production
-  - url: http://192.168.178.35:5000
-    description: Development
 components:
   securitySchemes:
     basic:
@@ -4634,6 +4702,31 @@ components:
       type: oauth2
       flows: {}
   schemas:
+    ApiInfoResponse:
+      type: object
+      properties:
+        version:
+          type: string
+          description: >-
+            OpenAPI contract version this instance serves, same as
+            `info.version` in the spec
+          example: 1.0.0
+      required:
+        - version
+    UserRole:
+      type: object
+      properties:
+        roleId:
+          type: string
+          description: The role id.
+          example: '6051228'
+        divisionKey:
+          type: string
+          description: The division key this role refers to.
+          example: '10206400'
+      required:
+        - roleId
+        - divisionKey
     User:
       type: object
       properties:
@@ -4662,12 +4755,23 @@ components:
           type: string
           description: User last name
           example: Doe
+        roles:
+          description: Roles the user holds, each in a specific division.
+          type: array
+          items:
+            $ref: '#/components/schemas/UserRole'
       required:
         - id
         - username
         - email
         - firstName
         - lastName
+        - roles
+    KeysetPaginationMeta:
+      type: object
+      properties:
+        cursorNext:
+          type: string
     FindUsersResponse:
       type: object
       properties:
@@ -4675,6 +4779,8 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/User'
+        meta:
+          $ref: '#/components/schemas/KeysetPaginationMeta'
       required:
         - data
     DivisionAccount:
@@ -5714,11 +5820,6 @@ components:
       required:
         - id
         - username
-    KeysetPaginationMeta:
-      type: object
-      properties:
-        cursorNext:
-          type: string
     FindOffboardingUsersResponse:
       type: object
       properties:
@@ -6241,6 +6342,7 @@ components:
         userId:
           type: string
           nullable: true
+          description: The user's ID, or null if the user's profile could not be found.
         userName:
           type: string
         divisionName:
@@ -7665,6 +7767,11 @@ components:
         userId:
           type: string
           nullable: true
+          description: >-
+            The member's user ID, or null if the member's profile could not be
+            found
+
+            or the entry is anonymized (former members with a private profile).
         userName:
           type: string
           nullable: true
@@ -8350,6 +8457,61 @@ components:
             $ref: '#/components/schemas/News'
       required:
         - data
+    NewsDivisionCount:
+      type: object
+      properties:
+        divisionId:
+          type: string
+          description: The division id (Sherpa internal id), matching `News.division.id`
+          example: '123'
+        divisionKey:
+          type: string
+          description: The division key, matching `News.division.divisionKey`
+          example: '10000000'
+        count:
+          type: number
+          description: Number of news posts published by this division
+          example: 42
+      required:
+        - divisionId
+        - divisionKey
+        - count
+    NewsCategoryCount:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Ids are matching profile tags of type 'interest'
+          example: '14013854'
+        label:
+          type: string
+          example: Abfall
+        count:
+          type: number
+          description: Number of news posts tagged with this category
+          example: 7
+      required:
+        - id
+        - label
+        - count
+    NewsCounts:
+      type: object
+      properties:
+        divisions:
+          description: >-
+            News counts per division, only divisions known to Sherpa with at
+            least one post
+          type: array
+          items:
+            $ref: '#/components/schemas/NewsDivisionCount'
+        categories:
+          description: News counts per category, only categories with at least one post
+          type: array
+          items:
+            $ref: '#/components/schemas/NewsCategoryCount'
+      required:
+        - divisions
+        - categories
     IpVersion:
       type: string
       enum:

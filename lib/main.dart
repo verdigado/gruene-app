@@ -10,6 +10,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
+import 'package:gruene_app/app/api_version/bloc/api_version_cubit.dart';
 import 'package:gruene_app/app/auth/bloc/auth_bloc.dart';
 import 'package:gruene_app/app/auth/repository/auth_repository.dart';
 import 'package:gruene_app/app/constants/config.dart';
@@ -27,6 +28,7 @@ import 'package:gruene_app/app/theme/theme.dart';
 import 'package:gruene_app/app/utils/app_settings.dart';
 import 'package:gruene_app/app/utils/file_cache_manager.dart';
 import 'package:gruene_app/app/utils/profile_feature_checker.dart';
+import 'package:gruene_app/app/utils/stream_listenable.dart';
 import 'package:gruene_app/app/utils/visual_identifier_helper.dart';
 import 'package:gruene_app/app/widgets/clean_layout.dart';
 import 'package:gruene_app/features/campaigns/controllers/map_screen_controller.dart';
@@ -149,6 +151,7 @@ class App extends StatelessWidget {
 
     return MultiBlocProvider(
       providers: [
+        BlocProvider(create: (context) => ApiVersionCubit()..check()),
         BlocProvider(create: (context) => AuthBloc(authRepository)..add(CheckTokenRequested())),
         BlocProvider(create: (context) => EventsBloc()..add(LoadEvents(force: true))),
         BlocProvider(create: (context) => MfaBloc()..add(InitMfa())),
@@ -170,19 +173,31 @@ class _AppRouter extends StatefulWidget {
 }
 
 class _AppRouterState extends State<_AppRouter> {
-  late final GoRouter _router = createAppRouter(widget.navigatorKey);
+  // Executes redirects on state changes (e.g. for login, logout and api deprecation)
+  late final StreamListenable _routerRefresh = StreamListenable([
+    context.read<AuthBloc>().stream,
+    context.read<ApiVersionCubit>().stream,
+  ]);
+  late final GoRouter _router = createAppRouter(widget.navigatorKey, refreshListenable: _routerRefresh);
+  late final AppLifecycleListener _lifecycleListener;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycleListener = AppLifecycleListener(onResume: () => context.read<ApiVersionCubit>().check());
+  }
 
   @override
   void dispose() {
+    _lifecycleListener.dispose();
     _router.dispose();
+    _routerRefresh.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<AuthBloc, AuthState>(
-      // Execute redirects on auth change (i.e. login or logout)
-      listener: (context, authState) => _router.refresh(),
+    return BlocBuilder<AuthBloc, AuthState>(
       builder: (context, authState) {
         final isLoginLoading = authState is AuthLoading;
 

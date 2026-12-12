@@ -165,6 +165,9 @@ commands:
             - run:
                 command: fvm dart run build_runner build
                 name: Generate Swagger API
+            - run:
+                command: fvm dart run tools/check_api_version.dart
+                name: Check API Version
             - when:
                 condition:
                     equal:

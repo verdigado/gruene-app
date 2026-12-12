@@ -13,6 +13,9 @@ steps:
   - run:
       name: Generate Swagger API
       command: fvm dart run build_runner build
+  - run:
+      name: Check API Version
+      command: fvm dart run tools/check_api_version.dart
   - when:
       condition:
         equal: [<< parameters.environment >>, production]
