@@ -1,15 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
-import 'package:gruene_app/app/screens/error_screen.dart';
-import 'package:gruene_app/app/screens/future_loading_screen.dart';
 import 'package:gruene_app/app/services/api/news_api_service.dart';
-import 'package:gruene_app/app/utils/utils.dart';
+import 'package:gruene_app/app/widgets/paged_list.dart';
 import 'package:gruene_app/features/news/widgets/news_card.dart';
 import 'package:gruene_app/i18n/translations.g.dart';
 import 'package:gruene_app/swagger_generated_code/gruene_api.swagger.dart';
 
 class NewsList extends StatelessWidget {
-  final List<News> allNews;
   final String query;
   final bool showBookmarked;
   final List<Division> selectedDivisions;
@@ -18,7 +15,6 @@ class NewsList extends StatelessWidget {
 
   const NewsList({
     super.key,
-    required this.allNews,
     required this.query,
     required this.showBookmarked,
     required this.selectedDivisions,
@@ -28,29 +24,21 @@ class NewsList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dateRange = this.dateRange;
-    return FutureLoadingScreen(
-      refetchKey: (query, showBookmarked),
-      load: query.isNotEmpty || showBookmarked
-          ? () => GetIt.I<NewsApiService>().getNews(query: query, bookmarked: showBookmarked)
-          : () async => allNews,
-      buildChild: (data, _) {
-        final news = data
-            .where(
-              (news) =>
-                  (selectedDivisions.isEmpty || selectedDivisions.contains(news.division)) &&
-                  (selectedCategories.isEmpty || selectedCategories.containsAny(news.categories)) &&
-                  (dateRange == null || news.createdAt.isBetween(dateRange)),
-            )
-            .toList();
-        if (news.isEmpty) {
-          return ErrorScreen(errorMessage: t.news.noResults);
-        }
-        return ListView.builder(
-          itemCount: news.length,
-          itemBuilder: (context, index) => NewsCard(key: ValueKey(news[index].id), news: news[index]),
-        );
-      },
+    final divisionKeys = selectedDivisions.map((division) => division.divisionKey).toList();
+    final categoryIds = selectedCategories.map((category) => category.id).toList();
+    return PagedList<News>(
+      refetchKey: [query, showBookmarked, divisionKeys, categoryIds, dateRange],
+      fetchPage: (offset, limit) => GetIt.I<NewsApiService>().getNews(
+        query: query,
+        bookmarked: showBookmarked,
+        divisionKeys: divisionKeys,
+        categoryIds: categoryIds,
+        dateRange: dateRange,
+        offset: offset,
+        limit: limit,
+      ),
+      itemBuilder: (context, news, _) => NewsCard(key: ValueKey(news.id), news: news),
+      noResultsMessage: t.news.noResults,
     );
   }
 }

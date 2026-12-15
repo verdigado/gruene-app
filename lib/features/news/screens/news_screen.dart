@@ -115,7 +115,6 @@ class _NewsScreenState extends State<NewsScreen> {
           ),
           Expanded(
             child: NewsList(
-              allNews: widget.news,
               query: _query,
               selectedDivisions: _selectedDivisions,
               selectedCategories: _selectedCategories,
