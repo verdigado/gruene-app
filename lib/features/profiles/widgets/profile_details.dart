@@ -38,10 +38,8 @@ class ProfileDetails extends StatelessWidget {
     final interests = profile.displayTags(ProfileTagType.interest);
     final divisions = profile.divisions;
     final partyDivision = profile.partyDivision;
-    final parentDivisionKeys = [
-      partyDivision?.parentDivisionKey(HierarchyLevel.kv),
-      partyDivision?.parentDivisionKey(HierarchyLevel.lv),
-    ].where((divisionKey) => divisionKey != partyDivision?.divisionKey).nonNulls.toList();
+    final parentDivisionKeys =
+        partyDivision?.ancestorDivisionKeys.where((key) => key != bundesverbandDivisionKey).toList() ?? [];
     final theme = Theme.of(context);
 
     return FutureLoadingScreen(

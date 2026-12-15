@@ -42,14 +42,14 @@ class _NewsFilterDialogState extends State<NewsFilterDialog> {
     _localDateRange = widget.dateRangeFilter.current;
   }
 
-  void setDivisions(List<Division> divisions) {
-    widget.divisionFilter.update(divisions);
+  void updateDivisions(List<Division> divisions) {
     setState(() => _localSelectedDivisions = divisions);
-    writeDivisionFilterKeys(divisions);
+    widget.divisionFilter.update(divisions);
   }
 
   void resetFilters() {
-    setDivisions(widget.divisionFilter.initial);
+    updateDivisions(widget.divisionFilter.initial);
+    deleteDivisionFilterKeys();
     widget.categoryFilter.reset();
     widget.dateRangeFilter.reset();
     setState(() {
@@ -75,7 +75,10 @@ class _NewsFilterDialogState extends State<NewsFilterDialog> {
           title: t.divisions.title,
           child: MultiSelection(
             selected: _localSelectedDivisions,
-            setSelected: setDivisions,
+            setSelected: (divisions) {
+              updateDivisions(divisions);
+              writeDivisionFilterKeys(divisions);
+            },
             items: widget.divisionFilter.values.sortByLevel(),
             compare: (division1, division2) => division1.id == division2.id,
             filter: (division, query) => division.matches(query),

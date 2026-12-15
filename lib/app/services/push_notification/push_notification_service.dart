@@ -9,6 +9,7 @@ import 'package:gruene_app/app/constants/secure_storage_keys.dart';
 import 'package:gruene_app/app/enums/push_notification_topic_enum.dart';
 import 'package:gruene_app/app/models/push_notification_settings_model.dart';
 import 'package:gruene_app/app/services/api/user_api_service.dart';
+import 'package:gruene_app/app/utils/divisions.dart';
 import 'package:gruene_app/app/utils/logger.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
 
@@ -185,7 +186,7 @@ class PushNotificationService {
     // Any user that is able to authenticate is allowed to receive
     // news on level Bundesverband
     if (topicEnabled(PushNotificationTopic.newsBv)) {
-      topics.add('news.10000000');
+      topics.add('news.$bundesverbandDivisionKey');
     }
 
     for (final group in groups) {
