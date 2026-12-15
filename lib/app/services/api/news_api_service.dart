@@ -28,6 +28,8 @@ class NewsApiService extends BaseApiService {
     map: (data) => data.data,
   );
 
+  Future<NewsCounts> getNewsCounts() async => send(request: (api) => api.v1NewsCountsGet());
+
   Future<Bookmark> createBookmark(String newsId) async => send(
     request: (api) => api.v1BookmarksPost(
       body: CreateBookmark(type: BookmarkType.news, itemId: newsId),

@@ -1,6 +1,8 @@
 import 'package:gruene_app/app/utils/utils.dart';
 import 'package:gruene_app/swagger_generated_code/gruene_api.swagger.dart';
 
+const bundesverbandDivisionKey = '10000000';
+
 extension DivisionExtension on Division {
   String get shortDisplayName => level == HierarchyLevel.bv ? name2 : '${level.value} $name2';
 
@@ -46,7 +48,7 @@ extension FilterExtension on Iterable<Division> {
     return filtered;
   }
 
-  Division get bundesverband => firstWhere((it) => it.divisionKey == '10000000');
+  Division? get bundesverband => firstWhereOrNull((it) => it.divisionKey == bundesverbandDivisionKey);
 }
 
 extension HierarchyLevelExtension on HierarchyLevel {
