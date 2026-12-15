@@ -20,7 +20,7 @@ class ProfileApiService extends BaseApiService {
     String? search,
     Division? division,
     List<ProfileTag>? tags,
-    int? limit = 100,
+    int? limit,
     int? offset,
   }) async => send(
     request: (api) => api.v1ProfilesGet(
