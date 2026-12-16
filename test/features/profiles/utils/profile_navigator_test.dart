@@ -42,25 +42,36 @@ void main() {
 
   tearDown(() => GetIt.I.reset());
 
+  /// Builds a screen with a button that opens the profile of [userId] via [ProfileNavigator].
+  Widget openButton(String userId) => Builder(
+    builder: (context) => Scaffold(
+      body: TextButton(onPressed: () => ProfileNavigator().openByUserId(context, userId), child: const Text('open')),
+    ),
+  );
+
+  /// Builds a route that records the extra it was opened with and shows [label] with the profile id.
+  GoRoute profileRoute(String path, String label) => GoRoute(
+    path: path,
+    builder: (context, state) {
+      openedProfile = state.extra;
+      return Text('$label ${state.pathParameters['profileId']}');
+    },
+  );
+
   /// Shows a button that opens the profile of [userId] via [ProfileNavigator] and taps it.
-  Future<void> openProfile(WidgetTester tester, String userId) async {
+  /// If [insideShell], the button is shown inside a shell route, otherwise on the root navigator.
+  Future<void> openProfile(WidgetTester tester, String userId, {bool insideShell = true}) async {
     final router = GoRouter(
+      initialLocation: insideShell ? '/shell' : '/root',
       routes: [
-        GoRoute(
-          path: '/',
-          builder: (context, state) => Scaffold(
-            body: TextButton(
-              onPressed: () => ProfileNavigator().openByUserId(context, userId),
-              child: const Text('open'),
-            ),
-          ),
-        ),
-        GoRoute(
-          path: '/profiles/:profileId',
-          builder: (context, state) {
-            openedProfile = state.extra;
-            return Text('profile ${state.pathParameters['profileId']}');
-          },
+        GoRoute(path: '/root', builder: (context, state) => openButton(userId)),
+        profileRoute('/profile/:profileId', 'root profile'),
+        ShellRoute(
+          builder: (context, state, child) => child,
+          routes: [
+            GoRoute(path: '/shell', builder: (context, state) => openButton(userId)),
+            profileRoute('/profiles/:profileId', 'profile'),
+          ],
         ),
       ],
     );
@@ -76,6 +87,16 @@ void main() {
     await openProfile(tester, 'user-1');
 
     expect(find.text('profile profile-1'), findsOneWidget);
+    expect(openedProfile, same(profile));
+  });
+
+  testWidgets('opens the root-level profile detail if opened outside the shell', (tester) async {
+    final profile = _profile();
+    when(() => profileApiService.getProfileByUserId('user-1')).thenAnswer((_) async => profile);
+
+    await openProfile(tester, 'user-1', insideShell: false);
+
+    expect(find.text('root profile profile-1'), findsOneWidget);
     expect(openedProfile, same(profile));
   });
 
