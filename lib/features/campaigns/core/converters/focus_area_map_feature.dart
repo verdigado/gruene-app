@@ -16,7 +16,7 @@ extension FocusAreaMapFeature on FocusArea {
         CampaignConstants.focusAreaMapScoreInfoProperty: CampaignConstants.scoreInfos[score],
         CampaignConstants.focusAreaMapTypeProperty: getGenType().name,
       },
-      geometry: polygon.toTurfPolygon(),
+      geometry: polygon?.toTurfPolygon(),
     );
   }
 
