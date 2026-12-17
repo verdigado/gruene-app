@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -458,9 +457,7 @@ class _MapContainerState extends State<MapContainer>
   @override
   Future<List<dynamic>> getFeaturesInScreen(Point<double> point, String displayLayer, String sourceLayer) async {
     final controller = _controller!;
-    final pixelRatio = MediaQuery.of(context).devicePixelRatio;
-
-    final touchTargetSize = pixelRatio * 38.0; // corresponds to 1 cm roughly
+    const touchTargetSize = 38.0; // in logical pixels
     final rect = Rect.fromCenter(center: Offset(point.x, point.y), width: touchTargetSize, height: touchTargetSize);
 
     final jsonFeatures = await controller.queryRenderedFeaturesInRect(rect, [displayLayer], null);
@@ -689,9 +686,6 @@ class _MapContainerState extends State<MapContainer>
     OnEditItemClickedCallback? onEditItemClicked, {
     Size? desiredSize,
   }) {
-    final mediaQuery = MediaQuery.of(context);
-    var pixelRatio = Platform.isAndroid ? mediaQuery.devicePixelRatio : 1.0;
-
     setState(() {
       popups.clear();
       popups.add(
@@ -707,7 +701,7 @@ class _MapContainerState extends State<MapContainer>
       );
       popups.add(
         MapPopover(
-          anchor: Offset(pointOnScreen.x / pixelRatio, pointOnScreen.y / pixelRatio),
+          anchor: Offset(pointOnScreen.x.toDouble(), pointOnScreen.y.toDouble()),
           desiredSize: desiredSize,
           onClose: () => setState(() => popups.clear()),
           onEdit: () => onTapPopup(onEditItemClicked),

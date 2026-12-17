@@ -58,7 +58,7 @@ mixin MapConsumerPollingStationMixin {
           SymbolLayerProperties(
             textField: t.common.units.formatString(value: circleDistance.distance.toString(), unit: t.common.units.m),
             textFont: ['Roboto Regular'],
-            textSize: '8',
+            textSize: 8,
             textColor: 'white',
             symbolPlacement: 'line',
             iconImage: CampaignConstants.pollingStationShieldAssetId,
@@ -131,7 +131,7 @@ mixin MapConsumerPollingStationMixin {
             steps: circleDistance.distance * 4,
             unit: turf.Unit.meters,
             properties: properties,
-          );
+          )..id = feature.id; // maplibre rejects features with a null id
         }).toList();
         mapInfo.mapController.setLayerSourceWithFeatureList(circleDistance.getSourceName(), circleFeatures);
       }
