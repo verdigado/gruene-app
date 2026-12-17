@@ -1,6 +1,7 @@
 class RouteLocations {
   static const String campaigns = 'campaigns';
   static const String profiles = 'profiles';
+  static const String profile = 'profile';
   static const String news = 'news';
   static const String mfa = 'mfa';
   static const String events = 'events';

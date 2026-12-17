@@ -9,6 +9,7 @@ import 'package:gruene_app/i18n/translations.g.dart';
 
 class ProfileNavigator {
   /// Loads the profile of [userId] and opens its detail screen.
+  /// Uses the root-level profile route if [context] is outside the main shell.
   /// Shows a snack bar if the profile does not exist or is not visible.
   Future<void> openByUserId(BuildContext context, String userId) => tryAndNotify(
     context: context,
@@ -16,7 +17,10 @@ class ProfileNavigator {
       final profile = await GetIt.I<ProfileApiService>().getProfileByUserId(userId);
       if (!context.mounted) return;
       if (profile != null) {
-        context.push(RouteLocations.getRoute([RouteLocations.profiles, profile.id]), extra: profile);
+        // Screens outside the main shell live on the root navigator and must not push routes of the shell.
+        final isOutsideShell = Navigator.of(context) == Navigator.of(context, rootNavigator: true);
+        final location = isOutsideShell ? RouteLocations.profile : RouteLocations.profiles;
+        context.push(RouteLocations.getRoute([location, profile.id]), extra: profile);
       } else {
         showSnackBar(context: context, text: t.profiles.profileNotFound);
       }

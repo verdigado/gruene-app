@@ -118,6 +118,17 @@ class Routes {
       child: ProfileDetailScreen(profileId: state.pathParameters['profileId']!),
     ),
   );
+
+  /// Profile detail on the root navigator, for screens outside the main shell (e.g. challenge detail).
+  /// Pushing [profileDetail] from there would duplicate the shell page and break the navigator.
+  static GoRoute rootProfileDetail = GoRoute(
+    path: RouteLocations.getRoute([RouteLocations.profile, ':profileId']),
+    pageBuilder: (context, state) => buildPageWithoutAnimation(
+      context: context,
+      state: state,
+      child: ProfileDetailScreen(profileId: state.pathParameters['profileId']!),
+    ),
+  );
   static GoRoute profileSearch = GoRoute(
     path: RouteLocations.profileSearch,
     pageBuilder: (context, state) => buildPageWithoutAnimation(
