@@ -133,8 +133,12 @@ class Routes {
     routes: [membershipCard, profileSearch, profileDetail],
   );
   static GoRoute mfaTokenInput = buildRoute(RouteLocations.tokenInput, TokenInputScreen());
-  static GoRoute mfaTokenScan = buildRoute(RouteLocations.tokenScan, TokenScanScreen(), routes: [mfaTokenInput]);
-  static GoRoute mfa = buildRoute(RouteLocations.getRoute([RouteLocations.mfa]), MfaScreen(), routes: [mfaTokenScan]);
+  static GoRoute mfaTokenScan = buildRoute(RouteLocations.tokenScan, TokenScanScreen());
+  static GoRoute mfa = buildRoute(
+    RouteLocations.getRoute([RouteLocations.mfa]),
+    MfaScreen(),
+    routes: [mfaTokenScan, mfaTokenInput],
+  );
   static GoRoute tools = buildRoute(RouteLocations.getRoute([RouteLocations.tools]), ToolsScreen());
   static GoRoute mfaLogin = buildRoute(
     RouteLocations.getRoute([RouteLocations.mfaLogin]),

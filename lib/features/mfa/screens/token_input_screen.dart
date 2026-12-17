@@ -30,31 +30,25 @@ class _TokenInputScreenState extends State<TokenInputScreen> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: MainAppBar(title: t.mfa.tokenInput.title),
-      body: SafeArea(
-        child: ExpandingScrollView(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 32,
-          children: [
-            Text(t.mfa.tokenInput.intro, textAlign: TextAlign.center, style: theme.textTheme.titleMedium),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 8,
-              children: [
-                Text(t.mfa.tokenInput.token, style: theme.textTheme.bodyMedium),
-                TextField(controller: urlInput),
-              ],
+      appBar: MainAppBar(title: t.mfa.title),
+      body: ExpandingScrollView(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 32,
+        children: [
+          Text(t.mfa.setup.manual, textAlign: TextAlign.center, style: theme.textTheme.titleMedium),
+          TextField(
+            controller: urlInput,
+            decoration: InputDecoration(labelText: t.mfa.setup.token),
+          ),
+          FilledButton(
+            onPressed: () => onSubmit(context),
+            style: ButtonStyle(minimumSize: WidgetStateProperty.all(Size.fromHeight(56))),
+            child: Text(
+              t.common.actions.save,
+              style: theme.textTheme.titleMedium?.apply(color: theme.colorScheme.surface),
             ),
-            FilledButton(
-              onPressed: () => onSubmit(context),
-              style: ButtonStyle(minimumSize: WidgetStateProperty.all(Size.fromHeight(56))),
-              child: Text(
-                t.common.actions.save,
-                style: theme.textTheme.titleMedium?.apply(color: theme.colorScheme.surface),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

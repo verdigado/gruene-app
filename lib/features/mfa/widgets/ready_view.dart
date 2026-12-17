@@ -4,6 +4,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:gruene_app/app/constants/constants.dart';
 import 'package:gruene_app/app/constants/urls.dart';
 import 'package:gruene_app/app/theme/theme.dart';
 import 'package:gruene_app/app/utils/open_url.dart';
@@ -54,6 +55,7 @@ class _ReadyViewState extends State<ReadyView> {
       builder: (context, state) {
         final lastGrantedChallenge = state.lastGrantedChallenge;
         return ExpandingScrollView(
+          padding: screenPadding.copyWith(bottom: 48),
           spacing: 16,
           children: [
             Center(child: SizedBox(height: 160, child: SvgPicture.asset('assets/graphics/mfa_ready.svg'))),
@@ -70,7 +72,12 @@ class _ReadyViewState extends State<ReadyView> {
             if (lastGrantedChallenge != null)
               LoginAttemptCard(challenge: lastGrantedChallenge, title: t.mfa.ready.lastApprovedLogin),
             Spacer(),
-            OutlinedButton(onPressed: () => showMfaDeletionDialog(context), child: Text(t.mfa.ready.delete.title)),
+            OutlinedButton.icon(
+              onPressed: () => showMfaDeletionDialog(context),
+              label: Text(t.mfa.ready.delete.title),
+              icon: Icon(Icons.delete_outline),
+              style: ButtonStyle(foregroundColor: WidgetStatePropertyAll(theme.colorScheme.error)),
+            ),
           ],
         );
       },
