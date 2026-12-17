@@ -191,6 +191,10 @@ class FocusAreaGen2InfoWidget extends StatelessWidget {
     final milieuValueImages = ['left', 'mid-left', 'mid', 'mid-right', 'right'];
 
     var milieuValue = int.tryParse(_getAttribute(CampaignConstants.focusAreaAttributeMilieuIndicator) ?? '');
+    if (milieuValue != null && milieuValue == 6) {
+      milieuValue = 3;
+    }
+    milieuValue = milieuValue != null && milieuValue >= 1 && milieuValue <= 5 ? milieuValue : null;
     var milieuShortDescription = _getAttribute(CampaignConstants.focusAreaAttributeMilieuShortDescription);
     var milieuLongDescription = _getAttribute(CampaignConstants.focusAreaAttributeMilieuLongDescription);
     var milieuAddOnAgeLabel = _getAttribute(CampaignConstants.focusAreaAttributeMilieuAddOnAgeLabel);
