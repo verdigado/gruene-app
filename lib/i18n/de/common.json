@@ -81,5 +81,11 @@
     "houseNumber": "Hausnr.",
     "zipCode": "PLZ",
     "cityOrPlace": "Stadt/Ort"
+  },
+  "apiUnsupported": {
+    "title": "App-Update erforderlich",
+    "hint(rich)": "Diese Version der App ist nicht mehr mit dem Grünen Netz kompatibel. Bitte aktualisiere die App im ${store}. Bis dahin kannst Du nur die 2-Faktor-Authentifizierung nutzen.",
+    "appStore": "App Store",
+    "playStore": "Play Store"
   }
 }
