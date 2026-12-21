@@ -80,6 +80,7 @@ Several workflows exist for different purposes:
 Steps executed if `Checks` is checked :white_check_mark::
 
 - Check CircleCI config (see #)
+- Check API version (see [API Version Check](#api-version-check))
 - Formatting (`dart format`)
 - Analyzing and Linting (`flutter analyze`)
 
@@ -88,6 +89,23 @@ Steps executed if `Version Bump` is checked :white_check_mark::
 - Bump the version(s) in [version.yaml](../version.yaml)
 - Create separate tags and releases for android and ios on GitHub
 - Add .apk, .aab and .ipa files to the release
+
+### API Version Check
+
+The app is built against the API version in [gruene-api.yaml](../swaggers/gruene-api.yaml) (`info.version`).
+At runtime, it compares this version with the one of the live API and blocks everything except 2FA if the live API
+has breaking changes, i.e. a different major version (or minor version for `0.x`).
+
+To avoid delivering an app that blocks itself right away, [check_api_version.dart](../tools/check_api_version.dart)
+fails the pipeline if the API configured in the `.env` is incompatible.
+It runs in the `check` job and before every android and ios build (as part of `prepare_project`).
+If it fails, update [gruene-api.yaml](../swaggers/gruene-api.yaml) from the API and adapt the app.
+
+To run it locally (after generating the Swagger API code):
+
+``` shell
+fvm dart run tools/check_api_version.dart
+```
 
 ### Creating a new Release or Promotion
 

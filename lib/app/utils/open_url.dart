@@ -11,21 +11,21 @@ Future<void> _openInAppBrowser(String url, BuildContext context) async {
   );
 }
 
-Future<void> openUrl(String url, BuildContext context) async {
+Future<void> openUrl(String url, BuildContext context, {bool external = false}) async {
   final parsedUrl = Uri.parse(url);
   if (!parsedUrl.hasScheme) {
     logger.w('Unable to open $url');
     return;
   }
 
-  if (['https', 'http'].contains(parsedUrl.scheme)) {
+  if (['https', 'http'].contains(parsedUrl.scheme) && !external) {
     await _openInAppBrowser(url, context);
     return;
   }
 
   final canOpenUrl = await canLaunchUrl(parsedUrl);
   if (canOpenUrl) {
-    await launchUrl(parsedUrl);
+    await launchUrl(parsedUrl, mode: LaunchMode.externalApplication);
   } else {
     logger.w('Unable to open $url');
   }

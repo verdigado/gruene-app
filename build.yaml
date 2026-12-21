@@ -15,3 +15,11 @@ targets:
           input_folder: "swaggers/"
           output_folder: "lib/swagger_generated_code/"
           multipart_file_type: "MultipartFile"
+
+builders:
+  api_version:
+    import: 'tools/builders/api_version_builder.dart'
+    builder_factories: ['apiVersionBuilder']
+    build_extensions: {'^swaggers/gruene-api.yaml': ['lib/swagger_generated_code/gruene_api.version.dart']}
+    auto_apply: root_package
+    build_to: source
