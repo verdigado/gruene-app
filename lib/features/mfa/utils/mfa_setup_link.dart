@@ -11,7 +11,7 @@ import 'package:gruene_app/app/widgets/alert.dart';
 import 'package:gruene_app/features/mfa/bloc/mfa_bloc.dart';
 import 'package:gruene_app/features/mfa/bloc/mfa_event.dart';
 import 'package:gruene_app/features/mfa/bloc/mfa_state.dart';
-import 'package:gruene_app/features/mfa/util/setup_mfa.dart';
+import 'package:gruene_app/features/mfa/utils/setup_mfa.dart';
 import 'package:gruene_app/i18n/translations.g.dart';
 
 const _mfaSetupLinkPath = '/mfa-setup';

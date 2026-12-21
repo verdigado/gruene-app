@@ -6,7 +6,7 @@ import 'package:gruene_app/app/theme/theme.dart';
 import 'package:gruene_app/app/utils/open_url.dart';
 import 'package:gruene_app/app/utils/utils.dart';
 import 'package:gruene_app/app/widgets/expanding_scroll_view.dart';
-import 'package:gruene_app/features/mfa/util/setup_mfa.dart';
+import 'package:gruene_app/features/mfa/utils/setup_mfa.dart';
 import 'package:gruene_app/i18n/translations.g.dart';
 
 class IntroView extends StatelessWidget {

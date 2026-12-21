@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gruene_app/app/widgets/app_bar.dart';
 import 'package:gruene_app/app/widgets/expanding_scroll_view.dart';
-import 'package:gruene_app/features/mfa/util/setup_mfa.dart';
+import 'package:gruene_app/features/mfa/utils/setup_mfa.dart';
 import 'package:gruene_app/i18n/translations.g.dart';
 
 class TokenInputScreen extends StatefulWidget {
