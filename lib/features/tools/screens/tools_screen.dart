@@ -16,18 +16,25 @@ class ToolsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return FutureLoadingScreen(
       load: GetIt.I<ToolApiService>().getTools,
-      loadingLayoutBuilder: (Widget child) => Scaffold(appBar: MainAppBar(title: t.tools.title)),
-      buildChild: (tools, _) {
+      loadingLayoutBuilder: (Widget child) => Scaffold(
+        appBar: MainAppBar(title: t.tools.title),
+        body: child,
+      ),
+      buildChild: (tools, extra) {
         final tabs = tools.sortedCategories
             .map(
               (category) => TabModel(
                 label: category.title,
-                view: ToolsList(tools: tools.where((tool) => tool.categories.contains(category)).toList()),
+                view: ToolsList(
+                  tools: tools.where((tool) => tool.categories.contains(category)).toList(),
+                  onRefresh: extra.refresh,
+                ),
               ),
             )
             .toList();
 
         return TabScreen(
+          key: ValueKey(tabs.length),
           appBarBuilder: (PreferredSizeWidget tabBar) => MainAppBar(title: t.tools.title, tabBar: tabBar),
           tabs: tabs,
         );

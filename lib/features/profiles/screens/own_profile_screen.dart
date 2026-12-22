@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
-import 'package:gruene_app/app/constants/constants.dart';
 import 'package:gruene_app/app/constants/routes.dart';
 import 'package:gruene_app/app/screens/future_loading_screen.dart';
 import 'package:gruene_app/app/services/api/profile_api_service.dart';
 import 'package:gruene_app/app/utils/profiles.dart';
 import 'package:gruene_app/app/utils/utils.dart';
 import 'package:gruene_app/app/widgets/app_bar.dart';
+import 'package:gruene_app/app/widgets/pull_to_refresh.dart';
 import 'package:gruene_app/app/widgets/text_list_item.dart';
 import 'package:gruene_app/features/profiles/widgets/profile_details.dart';
 import 'package:gruene_app/features/profiles/widgets/profile_header.dart';
@@ -22,8 +22,8 @@ class OwnProfileScreen extends StatelessWidget {
       appBar: MainAppBar(title: t.profiles.title),
       body: FutureLoadingScreen(
         load: GetIt.I<ProfileApiService>().getSelf,
-        buildChild: (profile, extra) => SingleChildScrollView(
-          padding: verticalScreenPadding,
+        buildChild: (profile, extra) => PullToRefresh.scroll(
+          onRefresh: extra.refresh,
           child: Column(
             spacing: 16,
             children: [

@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:gruene_app/app/constants/constants.dart';
 import 'package:gruene_app/app/screens/error_screen.dart';
+import 'package:gruene_app/app/widgets/pull_to_refresh.dart';
 import 'package:gruene_app/i18n/translations.g.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 
@@ -40,6 +41,15 @@ class _PagedListState<T> extends State<PagedList<T>> {
     if (!const DeepCollectionEquality().equals(widget.refetchKey, oldWidget.refetchKey)) _controller.refresh();
   }
 
+  Future<void> _refresh() async {
+    final refetchKey = widget.refetchKey;
+    final items = await widget.fetchPage(0, widget.pageSize);
+    if (!mounted || !const DeepCollectionEquality().equals(refetchKey, widget.refetchKey)) return;
+    // Cancel a running fetch of the next page as it would append outdated items
+    _controller.cancel();
+    _controller.value = PagingState(pages: [items], keys: [0]);
+  }
+
   @override
   void dispose() {
     _controller.dispose();
@@ -47,8 +57,8 @@ class _PagedListState<T> extends State<PagedList<T>> {
   }
 
   @override
-  Widget build(BuildContext context) => RefreshIndicator(
-    onRefresh: () async => _controller.refresh(),
+  Widget build(BuildContext context) => PullToRefresh(
+    onRefresh: _refresh,
     child: PagingListener(
       controller: _controller,
       builder: (context, state, fetchNextPage) => PagedListView<int, T>(
