@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_keycloak_authenticator/flutter_keycloak_authenticator.dart';
 import 'package:gruene_app/app/utils/date.dart';
-import 'package:gruene_app/features/mfa/util/utils.dart';
+import 'package:gruene_app/features/mfa/utils/utils.dart';
 import 'package:gruene_app/i18n/translations.g.dart';
 import 'package:intl/intl.dart';
 

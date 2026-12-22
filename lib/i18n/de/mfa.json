@@ -1,21 +1,26 @@
 {
   "title": "2-Faktor-Authentifizierung",
   "label": "2FA",
-  "intro": {
+  "setup": {
     "title": "Nutze die App als 2-Faktor-Authentifizierung!",
-    "description(rich)": "Mit der App ${appName} als zweiten Faktor kannst Du Dich ganz einfach im Grünen Netz anmelden.\n\nFür die Einrichtung musst Du nur mit Deiner Kamera den QR-Code in ${openAccountSettings(Deiner Account-Verwaltung)} einscannen.\n\nIm Anschluss öffne die App jedes Mal, wenn Du eine Anmeldung im Grünen Netz freigeben willst.\n\nMehr Informationen zur Einrichtung findest Du ${openMfaInformation(hier)}.",
-    "startSetup": "Jetzt einrichten"
-  },
-  "tokenScan": {
-    "title": "2FA - QR-Code scannen",
-    "intro": "Scanne den QR-Code des Accounts, für den Du den zweiten Faktor aktivieren willst.",
-    "doManual": "Einrichtungsschlüssel manuell eingeben",
-    "oidcIssuerMismatch": "Die Authenticator-Funktion kann nur mit dem Grünen Netz verwendet werden."
-  },
-  "tokenInput": {
-    "title": "2FA - Manuelle Einrichtung",
-    "intro": "Manuelle Einrichtung",
-    "token": "Action Token URL"
+    "text(rich)": "Benutze diese App als zweiten Faktor, um Anmeldungen im Grünen Netz bequem direkt hier zu bestätigen oder abzulehnen.\n\nWähle dafür ganz einfach unten \"@:.label\" und dann \"App einrichten\".\n\nAlternativ kannst Du auch die ${openAccountSettings(Account-Verwaltung)} auf einem anderen Gerät öffnen und hier den QR-Code scannen oder den Einrichtungsschlüssel manuell eingeben.\n\nMehr Informationen zur Einrichtung findest Du ${openMfaInformation(hier)}.",
+    "label": "Jetzt einrichten",
+    "scan": "QR-Code scannen",
+    "manual": "Einrichtungsschlüssel manuell eingeben",
+    "token": "Einrichtungsschlüssel",
+    "error": {
+      "invalid": {
+        "title": "Ungültiger Einrichtungsschlüssel",
+        "hint": "Dein Einrichtungsschlüssel ist ungültig. Du kannst die App nur als zweiten Faktor für das Grüne Netz verwenden."
+      },
+      "failed": {
+        "title": "Einrichtung fehlgeschlagen"
+      },
+      "alreadySetup": {
+        "title": "2FA bereits konfiguriert",
+        "hint": "Du hast die App bereits als zweiten Faktor eingerichtet. Um die App als zweiten Faktor für einen anderen Account zu benutzen, lösche zuerst die App als zweiten Faktor und versuche es erneut."
+      }
+    }
   },
   "ready": {
     "refresh": "Aktualisieren",
