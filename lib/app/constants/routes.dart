@@ -43,7 +43,7 @@ GoRoute buildRoute(String path, Widget child, {List<RouteBase>? routes, GoRouter
 /// Links to it (e.g. https://app.gruene.de/events/123) open the start screen instead.
 GoRoute buildExtraRoute<T>(String path, Widget Function(GoRouterState state, T extra) builder) => GoRoute(
   path: path,
-  redirect: (_, state) => state.extra is T ? null : Routes.news.path,
+  redirect: (_, state) => state.extra is T ? null : RouteLocations.start,
   pageBuilder: (context, state) =>
       buildPageWithoutAnimation(context: context, state: state, child: builder(state, state.extra as T)),
 );

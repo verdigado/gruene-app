@@ -1,4 +1,5 @@
 class RouteLocations {
+  static const String start = '/';
   static const String campaigns = 'campaigns';
   static const String profiles = 'profiles';
   static const String news = 'news';
