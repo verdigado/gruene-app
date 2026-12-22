@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gruene_app/app/auth/bloc/auth_bloc.dart';
 import 'package:gruene_app/app/enums/push_notification_topic_enum.dart';
 import 'package:gruene_app/app/widgets/app_bar.dart';
 import 'package:gruene_app/app/widgets/toggle_list_item.dart';
@@ -18,6 +19,8 @@ class PushNotificationsScreen extends StatelessWidget {
       PushNotificationTopic.newsLv: t.settings.pushNotifications.pushNotificationsLV,
       PushNotificationTopic.newsKv: t.settings.pushNotifications.pushNotificationsKV,
     };
+    // All push notifications are about news, which only members may see
+    final isGuest = context.select((AuthBloc bloc) => bloc.state.isGuest);
 
     return BlocBuilder<PushNotificationSettingsBloc, PushNotificationSettingsState>(
       builder: (context, state) {
@@ -31,9 +34,9 @@ class PushNotificationsScreen extends StatelessWidget {
               ToggleListItem(
                 title: t.settings.pushNotifications.disableAll,
                 value: !state.enabled,
-                onChanged: (value) {
-                  bloc.add(ToggleEnabled());
-                },
+                onChanged: isGuest
+                    ? null
+                    : (value) => bloc.add(ToggleEnabled()),
               ),
               ...state.getTopicGroups().expand((group) {
                 return [
@@ -45,10 +48,8 @@ class PushNotificationsScreen extends StatelessWidget {
                     return ToggleListItem(
                       title: localizedTitles[entry.key]!,
                       value: entry.value,
-                      onChanged: state.enabled
-                          ? (bool newValue) {
-                              bloc.add(ToggleTopic(entry.key, newValue));
-                            }
+                      onChanged: state.enabled && !isGuest
+                          ? (bool newValue) => bloc.add(ToggleTopic(entry.key, newValue))
                           : null,
                     );
                   }),

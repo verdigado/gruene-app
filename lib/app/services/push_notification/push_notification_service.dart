@@ -172,7 +172,7 @@ class PushNotificationService {
 
   Future<Iterable<String>> _getNewsTopics(bool Function(PushNotificationTopic topic) topicEnabled) async {
     final groups = await _authRepo.getGroups();
-    if (groups == null) {
+    if (groups == null || await _authRepo.isGuest()) {
       return [];
     }
     final topics = <String>[];
