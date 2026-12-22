@@ -6,6 +6,7 @@
   "noResults": "Keine Mitglieder gefunden",
   "profileNotFound": "Das Profil wurde nicht gefunden oder ist für Dich nicht sichtbar.",
   "moreMembers": "Weitere Mitglieder finden",
+  "guest": "Gast",
   "profileImage": {
     "edit": "Profilbild bearbeiten",
     "delete": "Profilbild löschen",

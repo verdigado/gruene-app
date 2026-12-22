@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:gruene_app/app/auth/bloc/auth_bloc.dart';
 import 'package:gruene_app/app/constants/constants.dart';
 import 'package:gruene_app/app/constants/route_locations.dart';
 import 'package:gruene_app/app/constants/routes.dart';
+import 'package:gruene_app/app/constants/urls.dart';
 import 'package:gruene_app/app/screens/future_loading_screen.dart';
 import 'package:gruene_app/app/services/api/guest_api_service.dart';
 import 'package:gruene_app/app/services/api/profile_api_service.dart';
+import 'package:gruene_app/app/utils/open_url.dart';
 import 'package:gruene_app/app/utils/profiles.dart';
 import 'package:gruene_app/app/utils/utils.dart';
 import 'package:gruene_app/app/widgets/app_bar.dart';
@@ -20,6 +24,8 @@ class OwnProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isGuest = context.select((AuthBloc bloc) => bloc.state.isGuest);
     return Scaffold(
       appBar: MainAppBar(title: t.profiles.title),
       body: FutureLoadingScreen(
@@ -31,6 +37,7 @@ class OwnProfileScreen extends StatelessWidget {
         buildChild: (data, extra) => SingleChildScrollView(
           padding: verticalScreenPadding,
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 16,
             children: [
               OwnProfileHeader(
@@ -58,6 +65,18 @@ class OwnProfileScreen extends StatelessWidget {
                 ],
               ),
               ProfileDetails(profile: data.profile.publicProfile, isOwnProfile: true),
+              if (isGuest)
+                Padding(
+                  padding: horizontalScreenPadding,
+                  child: FilledButton(
+                    onPressed: () => openUrl(becomeMemberUrl, context),
+                    child: Text(
+                      t.error.membersOnly.becomeMember,
+                      style: theme.textTheme.titleMedium?.apply(color: theme.colorScheme.surface),
+                    ),
+                  ),
+                ),
+              // TODO delete account too?
             ],
           ),
         ),

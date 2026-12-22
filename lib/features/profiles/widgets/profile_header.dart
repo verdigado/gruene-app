@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gruene_app/app/auth/bloc/auth_bloc.dart';
 import 'package:gruene_app/app/theme/theme.dart';
 import 'package:gruene_app/app/utils/divisions.dart';
 import 'package:gruene_app/app/utils/profiles.dart';
 import 'package:gruene_app/app/utils/utils.dart';
 import 'package:gruene_app/app/widgets/horizontal_divider.dart';
+import 'package:gruene_app/app/widgets/status_tag.dart';
 import 'package:gruene_app/features/profiles/widgets/profile_image_delete_button.dart';
 import 'package:gruene_app/features/profiles/widgets/profile_image_edit_button.dart';
+import 'package:gruene_app/i18n/translations.g.dart';
 import 'package:gruene_app/swagger_generated_code/gruene_api.swagger.dart';
 
 class ProfileImage extends StatelessWidget {
@@ -100,6 +104,9 @@ class _OwnProfileHeaderState extends State<OwnProfileHeader> {
       profile: widget.profile.publicProfile,
       imageLoading: _imageLoading,
       children: [
+        // TODO use isGuest of profile/guest/user
+        if (context.select((AuthBloc bloc) => bloc.state.isGuest))
+          StatusTag(label: t.profiles.guest, color: ThemeColors.text),
         Row(
           mainAxisSize: MainAxisSize.max,
           mainAxisAlignment: MainAxisAlignment.center,

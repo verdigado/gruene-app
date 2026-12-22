@@ -6,6 +6,7 @@
     "title": "Einladung",
     "validityHint": "Die Einladung ist 7 Tage gültig. Über den Link in der E-Mail legt die eingeladene Person ihren Gastzugang an.",
     "invitedAtBy": "Eingeladen am ${date} von ${name}",
+    "invitedBy": "Eingeladen von",
     "validUntil": "Einladung gültig bis",
     "validUntilDate": "Einladung gültig bis ${date}",
     "expiredAt": "Einladung abgelaufen am",

@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
+import 'package:gruene_app/app/auth/bloc/auth_bloc.dart';
 import 'package:gruene_app/app/constants/constants.dart';
 import 'package:gruene_app/app/constants/route_locations.dart';
 import 'package:gruene_app/app/screens/future_loading_screen.dart';
 import 'package:gruene_app/app/services/api/division_api_service.dart';
 import 'package:gruene_app/app/services/api/profile_api_service.dart';
 import 'package:gruene_app/app/services/converters.dart';
+import 'package:gruene_app/app/utils/date.dart';
 import 'package:gruene_app/app/utils/divisions.dart';
 import 'package:gruene_app/app/utils/extensions.dart';
 import 'package:gruene_app/app/utils/open_url.dart';
@@ -42,12 +45,14 @@ class ProfileDetails extends StatelessWidget {
       partyDivision?.parentDivisionKey(HierarchyLevel.kv),
       partyDivision?.parentDivisionKey(HierarchyLevel.lv),
     ].where((divisionKey) => divisionKey != partyDivision?.divisionKey).nonNulls.toList();
+    final isGuest = context.select((AuthBloc bloc) => bloc.state.isGuest);
+    final showProfiles = isOwnProfile && !isGuest;
     final theme = Theme.of(context);
 
     return FutureLoadingScreen(
       load: () async {
         final challenges = profileService.getAllMyChallenges(profileId: profile.id, sorting: .endDescending);
-        final profiles = partyDivision != null && isOwnProfile
+        final profiles = showProfiles && partyDivision != null
             ? profileService.getProfiles(division: partyDivision, limit: maxProfileCards)
             : Future.value(<PublicProfile>[]);
         final parentDivisions = parentDivisionKeys.isNotEmpty
@@ -113,6 +118,18 @@ class ProfileDetails extends StatelessWidget {
                       onTap: () => Clipboard.setData(ClipboardData(text: profile.personalId)),
                       trailing: Icon(Icons.copy, color: theme.disabledColor),
                     ),
+                  if (isGuest) ...[
+                    // TODO use real values and merge dates
+                    SectionCardListItem(
+                      title: t.guests.invitation.validUntil,
+                      value: DateTime.now().add(Duration(days: 11)).formattedDate,
+                    ),
+                    SectionCardListItem(
+                      title: t.guests.invitation.validUntil,
+                      value: t.guests.daysLeft(days: DateTime.now().add(Duration(days: 11)).daysUntil),
+                    ),
+                    SectionCardListItem(title: t.guests.invitation.invitedBy, value: 'Bea Koordination'),
+                  ],
                 ],
               ),
             if (divisions.isNotEmpty)
@@ -135,7 +152,7 @@ class ProfileDetails extends StatelessWidget {
                                   )
                                 : null,
                           ),
-                          if (isOwnProfile && division.divisionKey == partyDivision?.divisionKey)
+                          if (showProfiles && division.divisionKey == partyDivision?.divisionKey)
                             Padding(
                               padding: const EdgeInsets.only(bottom: 8),
                               child: DivisionProfileCards(
