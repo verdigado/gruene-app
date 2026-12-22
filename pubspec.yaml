@@ -31,6 +31,7 @@ dependencies:
   flutter_dotenv: ^6.0.0
   flutter_inappwebview: ^6.2.0-beta.3
   equatable: ^3.0.0
+  collection: ^1.19.1
   logger: ^2.4.0
   jwt_decoder: ^2.0.1
   flutter_native_splash: ^2.4.2

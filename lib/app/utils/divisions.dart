@@ -1,6 +1,8 @@
 import 'package:gruene_app/app/utils/utils.dart';
 import 'package:gruene_app/swagger_generated_code/gruene_api.swagger.dart';
 
+const bundesverbandDivisionKey = '10000000';
+
 extension DivisionExtension on Division {
   String get shortDisplayName => level == HierarchyLevel.bv ? name2 : '${level.value} $name2';
 
@@ -12,6 +14,11 @@ extension DivisionExtension on Division {
 
   String parentDivisionKey(HierarchyLevel level) =>
       divisionKey.substring(0, level.segmentLength).padRight(divisionKey.length, '0');
+
+  List<String> get ancestorDivisionKeys => [
+    for (final ancestorLevel in HierarchyLevel.values)
+      if (ancestorLevel.granularity < level.granularity) parentDivisionKey(ancestorLevel),
+  ];
 
   bool matches(String query) =>
       displayName.normalized.contains(query.normalized) || shortDisplayName.normalized.contains(query.normalized);
@@ -45,8 +52,6 @@ extension FilterExtension on Iterable<Division> {
     filtered.sort((a, b) => a.name2.compareTo(b.name2));
     return filtered;
   }
-
-  Division get bundesverband => firstWhere((it) => it.divisionKey == '10000000');
 }
 
 extension HierarchyLevelExtension on HierarchyLevel {

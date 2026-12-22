@@ -7,6 +7,7 @@ import 'package:gruene_app/app/theme/theme.dart';
 import 'package:gruene_app/app/utils/date.dart';
 import 'package:gruene_app/app/utils/extensions.dart';
 import 'package:gruene_app/app/utils/utils.dart';
+import 'package:gruene_app/app/widgets/paged_list.dart';
 import 'package:gruene_app/features/campaigns/controllers/filter_chip_controller.dart';
 import 'package:gruene_app/features/campaigns/domain/challenges/widgets/challenge_badge.dart';
 import 'package:gruene_app/features/campaigns/domain/challenges/widgets/challenge_time_indicator.dart';
@@ -14,7 +15,6 @@ import 'package:gruene_app/features/campaigns/domain/challenges/widgets/my_chall
 import 'package:gruene_app/features/campaigns/domain/shared/widgets/filter_chip_widget.dart';
 import 'package:gruene_app/features/campaigns/helper/campaign_constants.dart';
 import 'package:gruene_app/features/campaigns/helper/challenge_helper.dart';
-import 'package:gruene_app/features/campaigns/helper/new_page_error_indicator.dart';
 import 'package:gruene_app/features/campaigns/helper/paging_helper.dart';
 import 'package:gruene_app/i18n/translations.g.dart';
 import 'package:gruene_app/swagger_generated_code/gruene_api.swagger.dart';

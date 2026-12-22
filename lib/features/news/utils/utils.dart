@@ -5,9 +5,9 @@ import 'package:gruene_app/swagger_generated_code/gruene_api.swagger.dart';
 // The categories are Bundesvorstand, Digitalisierung and Wahlen & Wahlkampf
 const prominentCategoryIds = ['2680259', '88764', '653'];
 
-extension NewsListExtension on List<News> {
+extension NewsCategoriesExtension on List<NewsCategory> {
   List<NewsCategory> get sortedCategories {
-    final categories = map((news) => news.categories).expand((it) => it).nonNulls.toSet().toList();
+    final categories = [...this];
     categories.sort((a, b) {
       if (prominentCategoryIds.contains(a.id) && !prominentCategoryIds.contains(b.id)) {
         return -1;
@@ -19,6 +19,15 @@ extension NewsListExtension on List<News> {
     });
     return categories;
   }
+}
+
+extension NewsCountsExtension on NewsCounts {
+  List<Division> get divisionsWithNews => divisions.map((count) => count.division).toList();
+
+  List<NewsCategory> get categoriesWithNews => categories.map((count) => count.category).toList();
+
+  int countOf(Division division) =>
+      divisions.firstWhereOrNull((count) => count.division.divisionKey == division.divisionKey)?.count ?? 0;
 }
 
 extension ImageVariant on ImageSrcSet {

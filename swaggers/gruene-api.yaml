@@ -3588,13 +3588,22 @@ paths:
     get:
       operationId: teamStatistics
       parameters:
+        - name: offset
+          required: false
+          in: query
+          schema:
+            minimum: 0
+            maximum: 9950
+            default: 0
+            type: integer
         - name: limit
           required: false
           in: query
           schema:
             minimum: 1
             maximum: 50
-            type: number
+            default: 10
+            type: integer
         - name: start
           required: false
           in: query
@@ -3609,12 +3618,6 @@ paths:
             format: date-time
             example: '2026-04-23T12:15:59.123'
             type: string
-        - name: offset
-          required: false
-          in: query
-          schema:
-            minimum: 0
-            type: number
         - name: campaignId
           required: false
           in: query
@@ -4066,6 +4069,20 @@ paths:
             minimum: 1
             default: 20
             type: number
+        - name: createdAfter
+          required: false
+          in: query
+          description: Only news created at or after this timestamp (inclusive).
+          schema:
+            format: date-time
+            type: string
+        - name: createdBefore
+          required: false
+          in: query
+          description: Only news created before this timestamp (exclusive).
+          schema:
+            format: date-time
+            type: string
         - name: bookmarked
           required: false
           in: query
@@ -4080,21 +4097,26 @@ paths:
           schema:
             minimum: 0
             type: number
-        - name: division_key
+        - name: divisionKeys
           required: false
           in: query
+          description: Filter by division keys, returns the news of all given divisions
           schema:
-            type: string
+            type: array
+            items:
+              type: string
         - name: search
           required: false
           in: query
           description: Search name attributes for substring
           schema:
             type: string
-        - name: category
+        - name: categories
           required: false
           in: query
-          description: Filter by category id
+          description: >-
+            Filter by category ids, returns the news tagged with any of the
+            given categories
           schema:
             type: array
             items:
@@ -4827,7 +4849,7 @@ info:
     removed.
 
     API tokens can be obtained from `technik@verdigado.com`.
-  version: 0.3.2
+  version: 0.4.0
   contact: {}
 tags: []
 servers:
@@ -8640,45 +8662,39 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/News'
+        meta:
+          $ref: '#/components/schemas/OffsetPaginationMeta'
       required:
         - data
+        - meta
     NewsDivisionCount:
       type: object
       properties:
-        divisionId:
-          type: string
-          description: The division id (Sherpa internal id), matching `News.division.id`
-          example: '123'
-        divisionKey:
-          type: string
-          description: The division key, matching `News.division.divisionKey`
-          example: '10000000'
         count:
-          type: number
+          type: integer
           description: Number of news posts published by this division
           example: 42
+        division:
+          description: The division, matching `News.division`
+          allOf:
+            - $ref: '#/components/schemas/Division'
       required:
-        - divisionId
-        - divisionKey
         - count
+        - division
     NewsCategoryCount:
       type: object
       properties:
-        id:
-          type: string
-          description: Ids are matching profile tags of type 'interest'
-          example: '14013854'
-        label:
-          type: string
-          example: Abfall
         count:
-          type: number
+          type: integer
           description: Number of news posts tagged with this category
           example: 7
+        category:
+          description: The category, matching an entry of `News.categories`
+          allOf:
+            - $ref: '#/components/schemas/NewsCategory'
       required:
-        - id
-        - label
         - count
+        - category
     NewsCounts:
       type: object
       properties:

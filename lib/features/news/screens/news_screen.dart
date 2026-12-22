@@ -3,7 +3,6 @@ import 'package:get_it/get_it.dart';
 import 'package:gruene_app/app/constants/constants.dart';
 import 'package:gruene_app/app/models/filter_model.dart';
 import 'package:gruene_app/app/screens/future_loading_screen.dart';
-import 'package:gruene_app/app/services/api/division_api_service.dart';
 import 'package:gruene_app/app/services/api/news_api_service.dart';
 import 'package:gruene_app/app/utils/divisions.dart';
 import 'package:gruene_app/app/widgets/app_bar.dart';
@@ -24,18 +23,18 @@ class NewsScreenContainer extends StatelessWidget {
       appBar: MainAppBar(title: t.news.title),
       body: FutureLoadingScreen(
         load: () async {
-          final news = GetIt.I<NewsApiService>().getNews();
-          final divisions = GetIt.I<DivisionApiService>().getAllDivisions();
-          final divisionFilterKeys = readDivisionFilterKeys();
-          await Future.wait([news, divisions, divisionFilterKeys]);
-          return (await news, await divisions, await divisionFilterKeys);
+          final counts = GetIt.I<NewsApiService>().getNewsCounts();
+          final divisionFilter = loadDivisionFilter();
+          await Future.wait([counts, divisionFilter]);
+          return (await counts, await divisionFilter);
         },
         buildChild: (params, _) {
-          final (news, divisions, divisionFilterKeys) = params;
-          final initialDivisionFilters = divisionFilterKeys == null
-              ? [divisions.bundesverband]
-              : divisions.where((division) => divisionFilterKeys.contains(division.divisionKey)).toList();
-          return NewsScreen(news: news, divisions: divisions, initialDivisionFilters: initialDivisionFilters);
+          final (counts, divisionFilter) = params;
+          return NewsScreen(
+            counts: counts,
+            defaultDivisions: divisionFilter.defaults,
+            initialDivisions: divisionFilter.initial,
+          );
         },
       ),
     );
@@ -43,11 +42,11 @@ class NewsScreenContainer extends StatelessWidget {
 }
 
 class NewsScreen extends StatefulWidget {
-  final List<News> news;
-  final List<Division> divisions;
-  final List<Division> initialDivisionFilters;
+  final NewsCounts counts;
+  final List<Division> defaultDivisions;
+  final List<Division> initialDivisions;
 
-  const NewsScreen({super.key, required this.news, required this.initialDivisionFilters, required this.divisions});
+  const NewsScreen({super.key, required this.counts, required this.defaultDivisions, required this.initialDivisions});
 
   @override
   State<NewsScreen> createState() => _NewsScreenState();
@@ -63,12 +62,17 @@ class _NewsScreenState extends State<NewsScreen> {
   @override
   void initState() {
     super.initState();
-    _selectedDivisions = widget.initialDivisionFilters;
+    _selectedDivisions = widget.initialDivisions;
   }
 
   @override
   Widget build(BuildContext context) {
-    final categories = widget.news.sortedCategories;
+    final categories = widget.counts.categoriesWithNews.sortedCategories;
+    final divisions = {
+      ...widget.counts.divisionsWithNews,
+      ...widget.defaultDivisions,
+      ...widget.initialDivisions,
+    }.toList();
 
     final searchFilter = FilterModel(update: (query) => setState(() => _query = query), initial: '', current: _query);
     final bookmarkFilter = FilterModel(
@@ -78,9 +82,9 @@ class _NewsScreenState extends State<NewsScreen> {
     );
     final divisionFilter = SelectionFilterModel(
       update: (divisions) => setState(() => _selectedDivisions = divisions),
-      initial: [widget.divisions.bundesverband],
+      initial: widget.defaultDivisions,
       current: _selectedDivisions,
-      values: widget.divisions,
+      values: divisions,
     );
     final categoryFilter = SelectionFilterModel<List<NewsCategory>, List<NewsCategory>>(
       update: (categories) => setState(() => _selectedCategories = categories),
@@ -109,13 +113,11 @@ class _NewsScreenState extends State<NewsScreen> {
               divisionFilter: divisionFilter,
               categoryFilter: categoryFilter,
               dateRangeFilter: dateRangeFilter,
-              getDivisionLabel: (division) =>
-                  '${division.shortDisplayName} (${widget.news.where((news) => news.division?.id == division.id).length})',
+              getDivisionLabel: (division) => '${division.shortDisplayName} (${widget.counts.countOf(division)})',
             ),
           ),
           Expanded(
             child: NewsList(
-              allNews: widget.news,
               query: _query,
               selectedDivisions: _selectedDivisions,
               selectedCategories: _selectedCategories,
