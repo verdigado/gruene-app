@@ -10,7 +10,6 @@ import 'package:gruene_app/app/enums/push_notification_topic_enum.dart';
 import 'package:gruene_app/app/models/push_notification_settings_model.dart';
 import 'package:gruene_app/app/services/api/user_api_service.dart';
 import 'package:gruene_app/app/utils/logger.dart';
-import 'package:jwt_decoder/jwt_decoder.dart';
 
 class PushNotificationService {
   PushNotificationSettingsModel _settings = PushNotificationSettingsModel(enabled: true, topics: {});
@@ -172,14 +171,9 @@ class PushNotificationService {
   }
 
   Future<Iterable<String>> _getNewsTopics(bool Function(PushNotificationTopic topic) topicEnabled) async {
-    String? accessToken = await _authRepo.getAccessToken();
-    if (accessToken == null) {
+    final groups = await _authRepo.getGroups();
+    if (groups == null) {
       return [];
-    }
-    final token = JwtDecoder.decode(accessToken);
-    List<String> groups = [];
-    if (token['groups'] != null) {
-      groups = (token['groups'] as List<dynamic>).map((v) => v.toString()).toList();
     }
     final topics = <String>[];
     // Any user that is able to authenticate is allowed to receive

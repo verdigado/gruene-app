@@ -32,13 +32,22 @@ class AuthRepository {
 
   Future<String?> getRefreshToken() async => await _secureStorage.read(key: SecureStorageKeys.refreshToken);
 
-  Future<String?> getCurrentUserId() async {
+  Future<Map<String, dynamic>?> _getAccessTokenClaims() async {
     final accessToken = await getAccessToken();
-    final jwtToken = accessToken != null ? JwtDecoder.decode(accessToken) : null;
-    if (jwtToken != null && jwtToken.containsKey('uidnumber')) {
-      return jwtToken['uidnumber'].toString();
+    return accessToken != null ? JwtDecoder.decode(accessToken) : null;
+  }
+
+  Future<String?> getCurrentUserId() async => (await _getAccessTokenClaims())?['uidnumber']?.toString();
+
+  /// The user's groups from the access token:
+  /// A division key for each membership and `<divisionKey>_<roleId>` for each role. `null` without an access token.
+  Future<List<String>?> getGroups() async {
+    final claims = await _getAccessTokenClaims();
+    if (claims == null) {
+      return null;
     }
-    return null;
+    final groups = claims['groups'];
+    return groups is List ? groups.map((group) => group.toString()).toList() : [];
   }
 
   Future<bool> login({String? loginHint}) async {
