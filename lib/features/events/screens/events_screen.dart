@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:gruene_app/app/auth/bloc/auth_bloc.dart';
 import 'package:gruene_app/app/constants/constants.dart';
 import 'package:gruene_app/app/screens/future_loading_screen.dart';
+import 'package:gruene_app/app/screens/members_only_screen.dart';
 import 'package:gruene_app/app/services/api/event_api_service.dart';
 import 'package:gruene_app/app/utils/show_snack_bar.dart';
 import 'package:gruene_app/app/utils/utils.dart';
@@ -24,10 +26,12 @@ class EventsScreenContainer extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: MainAppBar(title: t.events.title),
-      body: FutureLoadingScreen(
-        load: GetIt.I<EventApiService>().getCalendars,
-        buildChild: (calendars, _) => EventsScreen(calendars: calendars),
-      ),
+      body: context.select((AuthBloc bloc) => bloc.state.isGuest)
+          ? const MembersOnlyScreen()
+          : FutureLoadingScreen(
+              load: GetIt.I<EventApiService>().getCalendars,
+              buildChild: (calendars, _) => EventsScreen(calendars: calendars),
+            ),
     );
   }
 }

@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:gruene_app/app/auth/bloc/auth_bloc.dart';
 import 'package:gruene_app/app/constants/constants.dart';
 import 'package:gruene_app/app/models/filter_model.dart';
 import 'package:gruene_app/app/screens/future_loading_screen.dart';
+import 'package:gruene_app/app/screens/members_only_screen.dart';
 import 'package:gruene_app/app/services/api/division_api_service.dart';
 import 'package:gruene_app/app/services/api/news_api_service.dart';
 import 'package:gruene_app/app/utils/divisions.dart';
@@ -22,22 +25,24 @@ class NewsScreenContainer extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: MainAppBar(title: t.news.title),
-      body: FutureLoadingScreen(
-        load: () async {
-          final news = GetIt.I<NewsApiService>().getNews();
-          final divisions = GetIt.I<DivisionApiService>().getAllDivisions();
-          final divisionFilterKeys = readDivisionFilterKeys();
-          await Future.wait([news, divisions, divisionFilterKeys]);
-          return (await news, await divisions, await divisionFilterKeys);
-        },
-        buildChild: (params, _) {
-          final (news, divisions, divisionFilterKeys) = params;
-          final initialDivisionFilters = divisionFilterKeys == null
-              ? [divisions.bundesverband]
-              : divisions.where((division) => divisionFilterKeys.contains(division.divisionKey)).toList();
-          return NewsScreen(news: news, divisions: divisions, initialDivisionFilters: initialDivisionFilters);
-        },
-      ),
+      body: context.select((AuthBloc bloc) => bloc.state.isGuest)
+          ? const MembersOnlyScreen()
+          : FutureLoadingScreen(
+              load: () async {
+                final news = GetIt.I<NewsApiService>().getNews();
+                final divisions = GetIt.I<DivisionApiService>().getAllDivisions();
+                final divisionFilterKeys = readDivisionFilterKeys();
+                await Future.wait([news, divisions, divisionFilterKeys]);
+                return (await news, await divisions, await divisionFilterKeys);
+              },
+              buildChild: (params, _) {
+                final (news, divisions, divisionFilterKeys) = params;
+                final initialDivisionFilters = divisionFilterKeys == null
+                    ? [divisions.bundesverband]
+                    : divisions.where((division) => divisionFilterKeys.contains(division.divisionKey)).toList();
+                return NewsScreen(news: news, divisions: divisions, initialDivisionFilters: initialDivisionFilters);
+              },
+            ),
     );
   }
 }

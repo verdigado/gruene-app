@@ -24,11 +24,18 @@ class LogoutRequested extends AuthEvent {
 
 class CheckTokenRequested extends AuthEvent {}
 
-class AuthState {}
+class AuthState {
+  bool get isGuest => false;
+}
 
 class AuthLoading extends AuthState {}
 
-class Authenticated extends AuthState {}
+class Authenticated extends AuthState {
+  @override
+  final bool isGuest;
+
+  Authenticated({required this.isGuest});
+}
 
 class Unauthenticated extends AuthState {}
 
@@ -44,8 +51,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       final success = await authRepository.login(loginHint: event.loginHint);
       if (success) {
         AppSettings.register();
-        await _initializeVisualIdentifiers();
-        emit(Authenticated());
+        emit(await _authenticated());
         await _pushNotificationService.updateSubscriptions();
       } else {
         emit(Unauthenticated());
@@ -69,19 +75,22 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       emit(AuthLoading());
       final isValid = await authRepository.isTokenValid();
       if (isValid) {
-        await _initializeVisualIdentifiers();
-        emit(Authenticated());
+        emit(await _authenticated());
       } else {
         final newAccessToken = await authRepository.refreshAccessToken();
         await _pushNotificationService.updateSubscriptions();
         if (newAccessToken != null) {
-          await _initializeVisualIdentifiers();
-          emit(Authenticated());
+          emit(await _authenticated());
         } else {
           emit(Unauthenticated());
         }
       }
     });
+  }
+
+  Future<Authenticated> _authenticated() async {
+    await _initializeVisualIdentifiers();
+    return Authenticated(isGuest: await authRepository.isGuest());
   }
 
   Future<void> _initializeVisualIdentifiers() async {

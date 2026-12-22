@@ -13,6 +13,9 @@ import 'package:gruene_app/app/utils/logger.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
 import 'package:uuid/uuid.dart';
 
+/// Sherpa role that marks a guest: someone who helps in the campaign without being a party member.
+const _guestRoleId = '47465079'; // Gastzugang Grünes Netz
+
 class AuthRepository {
   /// iOS only: The default ASWebAuthenticationSession can't open deep links in the background.
   /// This would break the MFA setup link, see `openMfaSetupLink`.
@@ -49,6 +52,8 @@ class AuthRepository {
     final groups = claims['groups'];
     return groups is List ? groups.map((group) => group.toString()).toList() : [];
   }
+
+  Future<bool> isGuest() async => (await getGroups())?.any((group) => group.endsWith('_$_guestRoleId')) ?? false;
 
   Future<bool> login({String? loginHint}) async {
     final authenticator = await _authenticatorService.getFirst();

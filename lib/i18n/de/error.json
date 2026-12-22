@@ -6,5 +6,10 @@
   "notFound": "Dieser Inhalt wurde nicht gefunden.",
   "serverUnavailable": "Der Server ist gerade nicht erreichbar. Bitte versuche es später erneut.",
   "retry": "Erneut versuchen",
-  "tapToRetry": "Etwas ist schiefgelaufen. Tippe hier, um es erneut zu versuchen."
+  "tapToRetry": "Etwas ist schiefgelaufen. Tippe hier, um es erneut zu versuchen.",
+  "membersOnly": {
+    "title": "Dieser Bereich ist Parteimitgliedern vorbehalten",
+    "description": "Du kannst beim Wahlkampf mithelfen. Diese Inhalte sehen nur Mitglieder.",
+    "becomeMember": "Jetzt Mitglied werden"
+  }
 }
